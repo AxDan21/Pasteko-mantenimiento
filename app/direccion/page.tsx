@@ -9,9 +9,10 @@ import { requireDireccion } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { leerAjustes, todas } from "@/lib/datos";
 import { porFactura } from "@/lib/facturas";
+import { atencionDelMes } from "@/lib/atencion";
 import { mxn } from "@/lib/format";
 import { diasEntre, fCorta, hoy, mesActual, mesCorto, mesValido, nombreMes, rangoFechas, rangoISO, recomendacion, sumarMeses } from "@/lib/panel";
-import type { Activo, GastoV } from "@/lib/types";
+import type { Activo, Gasto, GastoV } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dirección · Pasteko Mantenimiento" };
@@ -52,16 +53,17 @@ export default async function Direccion({ searchParams }: { searchParams: Promis
   const [, fin] = rangoFechas(mes);
   const supabase = await createClient();
 
-  const [ajustes, gastos, pend, deEquipos, hojas, { data: per, error: ePer }, { data: act, error: eAct }] = await Promise.all([
+  const [ajustes, gastos, pend, deEquipos, hojas, facturas, { data: per, error: ePer }, { data: act, error: eAct }] = await Promise.all([
     leerAjustes(supabase),
     todas<GastoV>((a, b) => supabase.from("v_gastos").select("fecha, categoria, monto, sucursal").gte("fecha", `${meses12[0]}-01`).lt("fecha", fin).order("fecha").order("origen").order("ref").range(a, b)),
     todas<GastoV>((a, b) => supabase.from("v_gastos").select("*").eq("pagado", false).order("fecha").order("origen").order("ref").range(a, b)),
     todas<GastoV>((a, b) => supabase.from("v_gastos").select("activo_id, monto").not("activo_id", "is", null).order("fecha").order("origen").order("ref").range(a, b)),
     todas<HojaMin>((a, b) => supabase.from("hojas_servicio").select("creada, tecnico_id").gte("creada", rangoISO(meses6[0])[0]).lt("creada", rangoISO(mes)[1]).order("creada").order("id").range(a, b)),
+    todas<Gasto>((a, b) => supabase.from("gastos").select("id, fecha, factura_uuid, factura_path").gte("fecha", `${meses6[0]}-01`).lt("fecha", fin).order("fecha").order("id").range(a, b)),
     supabase.from("perfiles").select("id, rol, tipo_tecnico"),
     supabase.from("activos").select("*, sucursales(nombre)").eq("activo", true),
   ]);
-  const fallo = gastos.error || pend.error || deEquipos.error || hojas.error || !!ePer || !!eAct;
+  const fallo = gastos.error || pend.error || deEquipos.error || hojas.error || facturas.error || !!ePer || !!eAct;
 
   // ---------- Gasto ----------
   const porMes = new Map(agrupa(gastos.filas, (x) => x.fecha.slice(0, 7), (x) => Number(x.monto)));
@@ -81,11 +83,8 @@ export default async function Direccion({ searchParams }: { searchParams: Promis
 
   // ---------- Personal interno y externo ----------
   const externos = new Set(((per ?? []) as Quien[]).filter((p) => p.rol === "tecnico" && p.tipo_tecnico === "proveedor").map((p) => p.id));
-  const atencion = meses6.map((m) => {
-    const l = hojas.filas.filter((x) => mesDe(x.creada) === m);
-    const externo = l.filter((x) => x.tecnico_id && externos.has(x.tecnico_id)).length;
-    return { mes: m, interno: l.length - externo, externo };
-  });
+  const conMes = hojas.filas.map((x) => ({ mes: mesDe(x.creada), tecnico_id: x.tecnico_id }));
+  const atencion = meses6.map((m) => atencionDelMes(m, conMes, externos, facturas.filas));
   const hoyAt = atencion[atencion.length - 1];
   const atendidos = hoyAt.interno + hoyAt.externo;
   const pctInterno = atendidos ? Math.round((hoyAt.interno / atendidos) * 100) : 0;
@@ -152,7 +151,7 @@ export default async function Direccion({ searchParams }: { searchParams: Promis
             ) : <TekoVacio titulo="Sin gastos este mes">Elige otro mes arriba.</TekoVacio>}
           </Tarjeta>
 
-          <Tarjeta id="dir-quien" titulo="Quién atiende" sub="Hojas de servicio: personal interno y proveedores externos">
+          <Tarjeta id="dir-quien" titulo="Quién atiende" sub="Interno: hojas de servicio. Externo: facturas subidas y hojas de proveedores">
             <div className="dir-reparto" role="img" aria-label={`${hoyAt.interno} internos y ${hoyAt.externo} externos en ${nombreMes(mes)}`}>
               <span><i className="int" />Interno <b className="num">{hoyAt.interno}</b>{atendidos ? <small>{pctInterno}%</small> : null}</span>
               <span><i className="ext" />Externo <b className="num">{hoyAt.externo}</b>{atendidos ? <small>{100 - pctInterno}%</small> : null}</span>
