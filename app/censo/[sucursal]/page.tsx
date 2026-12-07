@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import BotonEnviar from "@/components/BotonEnviar";
+import TekoVacio from "@/components/TekoVacio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -63,9 +65,9 @@ export default async function CensoSucursal({ params, searchParams }: { params: 
                   <form action={borrarEquipoCenso}>
                     <input type="hidden" name="id" value={x.id} />
                     <input type="hidden" name="sucursal_id" value={s.id} />
-                    <button className="rc-borrar" type="submit" aria-label={`Borrar ${x.id}`}>
+                    <BotonEnviar className="rc-borrar" type="submit" aria-label={`Borrar ${x.id}`}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-                    </button>
+                    </BotonEnviar>
                   </form>
                 )}
               </li>
@@ -73,17 +75,17 @@ export default async function CensoSucursal({ params, searchParams }: { params: 
           })}
         </ul>
       ) : (
-        <p className="rc-vacio">Todavía no hay equipos. Empieza con el botón de arriba: refris, hornos, cafeteras, vitrinas, climas…</p>
+        <TekoVacio titulo="Todavía no hay equipos">Empieza con el botón de arriba: refris, hornos, cafeteras, vitrinas, climas…</TekoVacio>
       )}
 
       {!s.censo_completo && activos.length > 0 && (
         <form action={marcarCenso} className="rc-completa">
           <input type="hidden" name="sucursal_id" value={s.id} />
           <input type="hidden" name="completo" value="true" />
-          <button type="submit">
+          <BotonEnviar type="submit">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             Ya registré todo: sucursal completa
-          </button>
+          </BotonEnviar>
         </form>
       )}
     </section>
@@ -91,7 +93,7 @@ export default async function CensoSucursal({ params, searchParams }: { params: 
 
   return (
     <>
-      <Header items={[{ href: "/censo", label: "Censo" }, { href: "/censo/etiquetas", label: "Etiquetas QR" }]} salir sub={perfil.nombre} />
+      <Header items={[{ href: "/censo", label: "Censo" }, { href: "/censo/etiquetas", label: "Etiquetas QR" }]} salir usuario={perfil.nombre} />
       <main className="wrap rc-main">
         <div className="rc-tienda">
           <Link href="/censo" className="rc-volver" aria-label="Mis sucursales">
@@ -121,7 +123,7 @@ export default async function CensoSucursal({ params, searchParams }: { params: 
               <form action={marcarCenso}>
                 <input type="hidden" name="sucursal_id" value={s.id} />
                 <input type="hidden" name="completo" value="false" />
-                <button className="btn" type="submit">Reabrir</button>
+                <BotonEnviar className="btn" type="submit">Reabrir</BotonEnviar>
               </form>
             </section>
             {lista}

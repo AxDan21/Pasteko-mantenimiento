@@ -13,7 +13,7 @@ export async function vistasServicio(db: Db): Promise<Vista[]> {
   const abiertos = (tk ?? []).length;
   const urgentes = (tk ?? []).some((t) => t.prioridad === "alta");
   return [
-    { clave: "reportes", href: "/admin/tickets", nombre: "Reportes de tiendas", cuenta: abiertos, alerta: urgentes },
+    { clave: "reportes", href: "/admin/tickets", nombre: "Tickets", cuenta: abiertos, alerta: urgentes },
     { clave: "hojas", href: "/admin/hojas", nombre: "Hojas de servicio", cuenta: porRevisar ?? 0 },
   ];
 }

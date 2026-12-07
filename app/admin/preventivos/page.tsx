@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import BuscarEnLista from "@/components/BuscarEnLista";
@@ -142,7 +143,7 @@ export default async function Preventivos({ searchParams }: { searchParams: Prom
               </select>
             </label>
           </fieldset>
-          <div className="prv-form-pie"><button className="btn primary" type="submit">Programar</button></div>
+          <div className="prv-form-pie"><BotonEnviar className="btn primary" type="submit">Programar</BotonEnviar></div>
         </form>
       </Desplegable>
 
@@ -199,7 +200,7 @@ export default async function Preventivos({ searchParams }: { searchParams: Prom
                           <form action={actualizarPreventivo} className="prv-mover">
                             <input type="hidden" name="id" value={x.id} />
                             <input name="fecha" type="date" defaultValue={x.fecha} aria-label={`Nueva fecha para ${x.tarea} en ${s?.nombre ?? "la sucursal"}`} className="mini-input" />
-                            <button className="btn small" type="submit">Mover</button>
+                            <BotonEnviar className="btn small" type="submit">Mover</BotonEnviar>
                           </form>
                         ) : <span className="sub">—</span>}
                       </td>
@@ -207,7 +208,7 @@ export default async function Preventivos({ searchParams }: { searchParams: Prom
                         <form action={actualizarPreventivo}>
                           <input type="hidden" name="id" value={x.id} />
                           <input type="hidden" name="hecho" value={String(!x.hecho)} />
-                          <button className="btn small" type="submit">{x.hecho ? "Reabrir" : <><IconoUI nombre="check" tam={14} grosor={2.4} />Marcar hecho</>}</button>
+                          <BotonEnviar className="btn small" type="submit">{x.hecho ? "Reabrir" : <><IconoUI nombre="check" tam={14} grosor={2.4} />Marcar hecho</>}</BotonEnviar>
                         </form>
                         <form action={borrarPreventivo}>
                           <input type="hidden" name="id" value={x.id} />

@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Seccion from "@/components/Seccion";
 import BuscarEnLista from "@/components/BuscarEnLista";
 import Desplegable from "@/components/Desplegable";
@@ -37,7 +38,7 @@ export default async function Proveedores() {
           <label className="field">Teléfono<input id="pv-t" name="telefono" type="tel" /></label>
           <label className="field">Correo<input id="pv-m" name="correo" type="email" /></label>
           <label className="field">Calificación<select id="pv-cal" name="calificacion" defaultValue=""><option value="">Sin calificar</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
-          <button className="btn primary" type="submit">Agregar</button>
+          <BotonEnviar className="btn primary" type="submit">Agregar</BotonEnviar>
         </form>
       </Desplegable>
 
@@ -59,14 +60,14 @@ export default async function Proveedores() {
                       <select name="calificacion" defaultValue={p.calificacion ?? ""} aria-label={`Calificación de ${p.nombre}`} className="mini-input">
                         <option value="">—</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>★ {n}</option>)}
                       </select>
-                      <button className="btn small" type="submit">Guardar</button>
+                      <BotonEnviar className="btn small" type="submit">Guardar</BotonEnviar>
                     </form>
                   </td>
                   <td data-label="Estado">
                     <form action={actualizarProveedor}>
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="activo" value={String(!p.activo)} />
-                      <button className="btn small" type="submit">{p.activo ? "Desactivar" : "Activar"}</button>
+                      <BotonEnviar className="btn small" type="submit">{p.activo ? "Desactivar" : "Activar"}</BotonEnviar>
                     </form>
                   </td>
                 </tr>

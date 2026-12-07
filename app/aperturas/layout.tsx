@@ -17,7 +17,7 @@ export default async function AperturasLayout({ children }: Readonly<{ children:
   }
   return (
     <>
-      <Header salir sub={`${perfil.nombre} · solo consulta`} />
+      <Header salir usuario={perfil.nombre} nota="Solo consulta" />
       <AperturasTabs admin={false} />
       {children}
     </>

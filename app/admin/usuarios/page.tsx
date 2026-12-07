@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import Seccion from "@/components/Seccion";
 import Desplegable from "@/components/Desplegable";
@@ -126,7 +127,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
               {zonas.map((z) => <option key={z}>{z}</option>)}
             </select>
           </label>
-          <button className="btn primary" type="submit">Dar de alta</button>
+          <BotonEnviar className="btn primary" type="submit">Dar de alta</BotonEnviar>
         </form>
       </Desplegable>
 
@@ -186,7 +187,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                               {zonas.map((z) => <option key={z}>{z}</option>)}
                             </select>
                           </label>
-                          <button className="btn small" type="submit">Guardar zona</button>
+                          <BotonEnviar className="btn small" type="submit">Guardar zona</BotonEnviar>
                         </form>
                         {p.rol === "tecnico" && (
                           <form action={actualizarTecnico} className="usr-f">
@@ -197,7 +198,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                                 <option value="proveedor">Proveedor: se le paga por servicio</option>
                               </select>
                             </label>
-                            <button className="btn small" type="submit">Guardar tipo</button>
+                            <BotonEnviar className="btn small" type="submit">Guardar tipo</BotonEnviar>
                           </form>
                         )}
                         <form action={cambiarPassword} className="usr-f">
@@ -205,13 +206,13 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                           <label className="field">Nueva contraseña
                             <input name="password" type="text" minLength={8} placeholder="Mínimo 8 caracteres" aria-label={`Nueva contraseña de ${p.nombre}`} />
                           </label>
-                          <button className="btn small" type="submit">Cambiar</button>
+                          <BotonEnviar className="btn small" type="submit">Cambiar</BotonEnviar>
                         </form>
                         {p.id !== userId && (
                           <form action={actualizarTecnico}>
                             <input type="hidden" name="id" value={p.id} />
                             <input type="hidden" name="activo" value={String(!p.activo)} />
-                            <button className={`btn small ${p.activo ? "peligro" : ""}`} type="submit">{p.activo ? "Desactivar acceso" : "Volver a activar"}</button>
+                            <BotonEnviar className={`btn small ${p.activo ? "peligro" : ""}`} type="submit">{p.activo ? "Desactivar acceso" : "Volver a activar"}</BotonEnviar>
                           </form>
                         )}
                       </div>

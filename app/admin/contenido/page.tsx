@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import BotonEnviar from "@/components/BotonEnviar";
 import QRCode from "qrcode";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import Desplegable from "@/components/Desplegable";
@@ -69,7 +70,7 @@ export default async function Contenido() {
                           <form action={actualizarVideo} className="cnt-url">
                             <input type="hidden" name="id" value={x.id} />
                             <input name="youtube_url" defaultValue={x.youtube_url} aria-label={`Enlace de YouTube de ${x.titulo}`} className="mini-input" />
-                            <button className="btn small" type="submit">Guardar</button>
+                            <BotonEnviar className="btn small" type="submit">Guardar</BotonEnviar>
                           </form>
                         </span>
                         <Borrar tabla="videos" id={x.id} que={x.titulo} />
@@ -81,7 +82,7 @@ export default async function Contenido() {
                       <label className="field">Duración<input name="duracion" placeholder="2:30" /></label>
                       <label className="field">Orden<input name="orden" type="number" defaultValue={vs.length + 1} /></label>
                       <label className="field w4">Enlace de YouTube (no listado)<input name="youtube_url" type="url" required placeholder="https://youtu.be/…" /></label>
-                      <button className="btn primary" type="submit">Agregar video</button>
+                      <BotonEnviar className="btn primary" type="submit">Agregar video</BotonEnviar>
                     </form>
                   </div>
 
@@ -99,7 +100,7 @@ export default async function Contenido() {
                       <label className="field w4">Pasos (uno por renglón)<textarea name="pasos" rows={4} required /></label>
                       <label className="field w2">Aviso de seguridad (opcional)<input name="aviso" /></label>
                       <label className="field">Orden<input name="orden" type="number" defaultValue={fs.length + 1} /></label>
-                      <button className="btn primary" type="submit">Agregar</button>
+                      <BotonEnviar className="btn primary" type="submit">Agregar</BotonEnviar>
                     </form>
                   </div>
                 </div>
@@ -112,12 +113,12 @@ export default async function Contenido() {
                   <form action={alternarPublicado}>
                     <input type="hidden" name="id" value={eq.id} />
                     <input type="hidden" name="publicado" value={String(!eq.publicado)} />
-                    <button className="btn small" type="submit">{eq.publicado ? "Ocultar de tiendas" : "Publicar"}</button>
+                    <BotonEnviar className="btn small" type="submit">{eq.publicado ? "Ocultar de tiendas" : "Publicar"}</BotonEnviar>
                   </form>
                   <form action={alternarVigente}>
                     <input type="hidden" name="id" value={eq.id} />
                     <input type="hidden" name="vigente" value={String(eq.vigente === false)} />
-                    <button className="btn small" type="submit">{eq.vigente === false ? "Regresar al catálogo" : "Sacar del catálogo"}</button>
+                    <BotonEnviar className="btn small" type="submit">{eq.vigente === false ? "Regresar al catálogo" : "Sacar del catálogo"}</BotonEnviar>
                   </form>
                   {!vs.length && !fs.length && <Borrar tabla="equipos" id={eq.id} que={eq.nombre} />}
                 </aside>
@@ -136,7 +137,7 @@ export default async function Contenido() {
             <label className="field">Orden<input name="orden" type="number" defaultValue={equipos.length + 1} /></label>
             <label className="field">Prefijo del código<input name="prefijo" maxLength={4} placeholder="Ej. FRE" className="cnt-pref" /></label>
             <label className="field">Guía para tiendas<select name="publicado" defaultValue="false"><option value="false">No (solo censo)</option><option value="true">Sí, publicar</option></select></label>
-            <button className="btn primary" type="submit">Agregar equipo</button>
+            <BotonEnviar className="btn primary" type="submit">Agregar equipo</BotonEnviar>
           </form>
         </Desplegable>
       </main>

@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import BotonIcono, { IconoAccion } from "@/components/BotonIcono";
 import BuscarEnLista from "@/components/BuscarEnLista";
@@ -177,7 +178,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<F
             <form action={guardarAjustes} className="gst-montos-f">
               <label className="field">Presupuesto mensual<input name="presupuesto_mensual" type="number" min="0" step="100" defaultValue={ajustes.presupuesto_mensual} /></label>
               <label className="field">Fondo de caja chica<input name="fondo_caja_chica" type="number" min="0" step="100" defaultValue={ajustes.fondo_caja_chica} /></label>
-              <button className="btn" type="submit">Guardar montos</button>
+              <BotonEnviar className="btn" type="submit">Guardar montos</BotonEnviar>
             </form>
           </details>
         </section>
@@ -208,7 +209,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<F
             </div>
             <div className="gst-benef">
               <h3 className="rz-h4">Por proveedor o técnico</h3>
-              <BarrasH descripcion="Pendiente de pago por proveedor o técnico" datos={benef.slice(0, 5).map(([b, e], i) => ({ etiqueta: b, valor: e.monto, texto: mxn(e.monto), detalle: `${e.n} pago${e.n !== 1 ? "s" : ""}`, color: i === 0 ? "var(--warn)" : "var(--warn-soft)" }))} />
+              <BarrasH descripcion="Pendiente de pago por proveedor o técnico" datos={benef.slice(0, 5).map(([b, e], i) => ({ etiqueta: b, valor: e.monto, texto: mxn(e.monto), detalle: `${e.n} pago${e.n !== 1 ? "s" : ""}`, color: i === 0 ? "var(--warn)" : "var(--chart-neutral)" }))} />
             </div>
           </div>
         )}
@@ -236,7 +237,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<F
               <div className="pay-bar">
                 <span className="sub tkp-nota">Marca las que ya entregaste impresas y mandaste por correo. <b>Sus PDF y XML se borran</b>: descárgalos o imprímelos antes.</span>
                 <label className="field">Fecha de entrega<input name="fecha_solicitud" type="date" defaultValue={h} /></label>
-                <button className="btn primary" type="submit">Pasar a pago las seleccionadas</button>
+                <BotonEnviar className="btn primary" type="submit">Pasar a pago las seleccionadas</BotonEnviar>
               </div>
             </form>
           </div>
@@ -255,8 +256,8 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<F
                 <span className="sub tkp-nota">Marca lo que Tesorería ya pagó (las facturas se pagan completas):</span>
                 <label className="field">Fecha de pago<input id="p-fecha" name="fecha_pago" type="date" defaultValue={h} /></label>
                 <label className="field">Referencia<input id="p-ref" name="referencia_pago" placeholder="Transferencia, cheque…" /></label>
-                <button className="btn primary" type="submit">Marcar como pagadas</button>
-                <button className="btn" type="submit" formAction={regresarAPorPasar}>Regresar a «por pasar»</button>
+                <BotonEnviar className="btn primary" type="submit">Marcar como pagadas</BotonEnviar>
+                <BotonEnviar className="btn" type="submit" formAction={regresarAPorPasar}>Regresar a «por pasar»</BotonEnviar>
               </div>
             </form>
           </div>
@@ -268,7 +269,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<F
       <section className="dcard rz-card gst-cat" aria-labelledby="gst-cat">
         <header><div><h3 id="gst-cat">Por categoría</h3><p>{nombreMes(mes)} · total {mxn(total)}</p></div></header>
         {cats.length ? (
-          <BarrasH descripcion={`Gasto por categoría en ${nombreMes(mes)}`} datos={cats.map(([c, n], i) => ({ etiqueta: c, valor: n, texto: mxn(n), color: i === 0 ? "var(--chart-1)" : "var(--brand-soft)" }))} />
+          <BarrasH descripcion={`Gasto por categoría en ${nombreMes(mes)}`} datos={cats.map(([c, n], i) => ({ etiqueta: c, valor: n, texto: mxn(n), color: i === 0 ? "var(--chart-1)" : "var(--chart-neutral)" }))} />
         ) : <p className="sub">Sin gastos en este mes.</p>}
       </section>
 
@@ -457,9 +458,9 @@ function PanelGasto({ x, conceptos, factura, volver }: { x: GastoV; conceptos: G
             <input type="hidden" name="volver" value={`${volver}&sel=${x.origen}:${x.ref}`} />
             <input type="hidden" name="sel" value={`${x.origen}:${x.ref}`} />
             <input type="hidden" name="pagado" value={String(!x.pagado)} />
-            <button className={`btn small${x.pagado ? "" : " primary"}`} type="submit">
+            <BotonEnviar className={`btn small${x.pagado ? "" : " primary"}`} type="submit">
               {x.pagado ? (n > 1 ? `Regresar factura a pendiente (${n})` : "Regresar a pendiente") : n > 1 ? `Marcar factura pagada hoy (${n})` : "Marcar pagado hoy"}
-            </button>
+            </BotonEnviar>
           </form>
         )}
         {x.origen === "caja" && <Link className="btn small" href="/admin/caja">Ver caja chica</Link>}

@@ -26,7 +26,7 @@ export default async function TicketTecnico({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir sub={perfil.nombre} />
+      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir usuario={perfil.nombre} />
       <main className="wrap" style={{ maxWidth: 760 }}>
         <Link href="/servicio" className="btn small" style={{ marginBottom: 14 }}>← Mis hojas</Link>
         <section className={`tkd-cab p-${t.prioridad}`}>

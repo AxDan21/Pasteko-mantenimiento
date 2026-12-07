@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BotonImprimir from "@/components/BotonImprimir";
@@ -72,7 +73,7 @@ export default async function DetalleApertura({ params, searchParams }: { params
             <form action={actualizarApertura}>
               <input type="hidden" name="id" value={ap.id} /><input type="hidden" name="volver" value={volver} />
               <input type="hidden" name="apertura_meta" value={v.aperturaProyectada} />
-              <button className="btn small" type="submit">Aceptar {fechaCorta(v.aperturaProyectada)} como meta</button>
+              <BotonEnviar className="btn small" type="submit">Aceptar {fechaCorta(v.aperturaProyectada)} como meta</BotonEnviar>
             </form>
           )}
         </div>
@@ -96,21 +97,21 @@ export default async function DetalleApertura({ params, searchParams }: { params
               <label className="field">Meta de apertura suave<input name="apertura_meta" type="date" defaultValue={v.meta} /></label>
               <label className="inline-check"><input type="checkbox" name="lleva_bebidas" defaultChecked={ap.lleva_bebidas} /> Lleva equipo de bebidas</label>
               <label className="field w4">Notas<input name="notas" defaultValue={ap.notas ?? ""} /></label>
-              <button className="btn primary" type="submit">Guardar y recalcular</button>
+              <BotonEnviar className="btn primary" type="submit">Guardar y recalcular</BotonEnviar>
             </form>
             <p className="sub" style={{ marginTop: 12 }}>Si cambias el pago o los días, todo el Gantt se recalcula. La meta solo cambia si tú la cambias.</p>
             <div className="ax-actions">
               <form action={actualizarApertura}>
                 <input type="hidden" name="id" value={ap.id} /><input type="hidden" name="volver" value={volver} /><input type="hidden" name="rebase" value="1" />
-                <button className="btn small" type="submit">Tomar el plan actual como línea base y meta</button>
+                <BotonEnviar className="btn small" type="submit">Tomar el plan actual como línea base y meta</BotonEnviar>
               </form>
               <form action={actualizarApertura}>
                 <input type="hidden" name="id" value={ap.id} /><input type="hidden" name="volver" value={volver} /><input type="hidden" name="cerrada" value={String(!ap.cerrada)} />
-                <button className="btn small" type="submit">{ap.cerrada ? "Reabrir apertura" : "Cerrar apertura (ya abrió)"}</button>
+                <BotonEnviar className="btn small" type="submit">{ap.cerrada ? "Reabrir apertura" : "Cerrar apertura (ya abrió)"}</BotonEnviar>
               </form>
               <form action={borrarApertura}>
                 <input type="hidden" name="id" value={ap.id} />
-                <button className="btn small danger" type="submit">Borrar apertura</button>
+                <BotonEnviar className="btn small danger" type="submit">Borrar apertura</BotonEnviar>
               </form>
             </div>
           </details>
@@ -122,7 +123,7 @@ export default async function DetalleApertura({ params, searchParams }: { params
               <label className="field w2">Actividad<input name="texto" required placeholder="Permiso de Protección Civil" /></label>
               <label className="field">Responsable<input name="responsable" placeholder="Arquitecto" /></label>
               <label className="field">Fecha<input name="fecha" type="date" required defaultValue={h} /></label>
-              <button className="btn primary" type="submit">Agregar</button>
+              <BotonEnviar className="btn primary" type="submit">Agregar</BotonEnviar>
             </form>
             {extras.length > 0 && (
               <ul className="ax-extras">
@@ -131,7 +132,7 @@ export default async function DetalleApertura({ params, searchParams }: { params
                     <span><b>{r.actividad}</b> · {r.responsable} · {fechaCorta(r.fin)}</span>
                     <form action={borrarPasoExtra}>
                       <input type="hidden" name="id" value={r.id ?? ""} /><input type="hidden" name="apertura_id" value={ap.id} /><input type="hidden" name="volver" value={volver} />
-                      <button className="link-btn" type="submit">Quitar</button>
+                      <BotonEnviar className="link-btn" type="submit">Quitar</BotonEnviar>
                     </form>
                   </li>
                 ))}

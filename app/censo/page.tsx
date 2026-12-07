@@ -67,7 +67,7 @@ export default async function Censo({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <Header items={[{ href: "/censo", label: "Censo", activo: true }, { href: "/censo/etiquetas", label: "Etiquetas QR" }, ...(esAdmin ? [{ href: "/admin/activos/censo", label: "Panel" }] : [])]} salir sub={perfil.nombre} />
+      <Header items={[{ href: "/censo", label: "Censo", activo: true }, { href: "/censo/etiquetas", label: "Etiquetas QR" }, ...(esAdmin ? [{ href: "/admin/activos/censo", label: "Panel" }] : [])]} salir usuario={perfil.nombre} />
       <main className="wrap cz">
         {!esAdmin && !perfil.zona && (
           <div className="note warn">Tu usuario no tiene zona asignada. Pide a Mantenimiento que te la asigne para ver tus sucursales.</div>
@@ -75,7 +75,7 @@ export default async function Censo({ searchParams }: { searchParams: Promise<{ 
 
         <div className="cz-top">
           <section className="cz-avance">
-            <div className="cz-anillo" style={{ background: `conic-gradient(#46ad48 ${pctComp}%, #fab428 0 ${pctProc}%, var(--surface-2) 0)` }} aria-hidden="true">
+            <div className="cz-anillo" style={{ background: `conic-gradient(var(--verde) ${pctComp}%, var(--amarillo) 0 ${pctProc}%, var(--surface-2) 0)` }} aria-hidden="true">
               <span><b>{completas}<small>/{total}</small></b><small>completas</small></span>
             </div>
             <div className="cz-avance-t">
@@ -93,7 +93,7 @@ export default async function Censo({ searchParams }: { searchParams: Promise<{ 
           {seguir && (
             <Link href={`/censo/${seguir.id}`} className="cz-seguir">
               <img src="/mascota.webp" alt="" />
-              <small>{seguirInfo?.total ? "CONTINÚA DONDE TE QUEDASTE" : "EMPIEZA POR AQUÍ"}</small>
+              <small>{seguirInfo?.total ? "Continúa donde te quedaste" : "Empieza por aquí"}</small>
               <span className="cz-seguir-t">
                 <b>{seguir.nombre}</b>
                 <span>{seguirInfo?.total ? `${plural(seguirInfo.total, "equipo registrado", "equipos registrados")}${seguirInfo.ultimo ? ` · última vez ${hace(seguirInfo.ultimo)}` : ""}` : "Aún sin equipos"}</span>

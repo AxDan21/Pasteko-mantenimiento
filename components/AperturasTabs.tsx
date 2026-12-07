@@ -12,8 +12,8 @@ export default function AperturasTabs({ admin }: { admin: boolean }) {
   const activo = (href: string) =>
     href === "/aperturas" ? path === "/aperturas" || /^\/aperturas\/\d+/.test(path) : path.startsWith(href);
   return (
-    <nav className="admin-tabs no-print" aria-label="Aperturas">
-      <div className="wrap">
+    <nav className="wrap sub-tabs no-print" aria-label="Aperturas">
+      <div className="seg">
         {TABS.map(([href, label]) => (
           <Link key={href} href={href} aria-current={activo(href) ? "page" : undefined}>
             {label}

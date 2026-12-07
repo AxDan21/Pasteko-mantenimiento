@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import CopiarTexto from "@/components/CopiarTexto";
 import { Estado } from "@/components/Insignias";
@@ -105,7 +106,7 @@ export default async function PlanPreventivos({ searchParams }: { searchParams: 
                 <div className="plan-sug-form">
                   <input name="tarea" defaultValue={sg.tipo === "repetida" ? "Revisión preventiva por fallas repetidas" : `Revisión preventiva de ${sg.objetivos[0].equipo.toLowerCase()}`} aria-label="Tarea" />
                   <input name="fecha" type="date" defaultValue={sumarDias(h, 7)} min={h} aria-label="Fecha" />
-                  <button className="btn small primary" type="submit">Programar {sg.objetivos.length > 1 ? `${sg.objetivos.length}` : ""}</button>
+                  <BotonEnviar className="btn small primary" type="submit">Programar {sg.objetivos.length > 1 ? `${sg.objetivos.length}` : ""}</BotonEnviar>
                 </div>
               </form>
             ))}
@@ -158,7 +159,7 @@ export default async function PlanPreventivos({ searchParams }: { searchParams: 
                     {perfiles.map((tc) => <option key={tc.id} value={tc.id}>{tc.nombre}</option>)}
                   </select>
                 </label>
-                <button className="btn primary" type="submit">{lista ? "Reprogramar" : "Programar salida"}</button>
+                <BotonEnviar className="btn primary" type="submit">{lista ? "Reprogramar" : "Programar salida"}</BotonEnviar>
               </form>
               <div className="plan-acts">
                 <a className="btn small" href={enlaceRuta(x)} target="_blank" rel="noopener noreferrer">Ver ruta en Google Maps</a>

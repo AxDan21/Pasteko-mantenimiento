@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Anillo } from "@/components/Graficas";
@@ -80,7 +81,7 @@ export default async function FichaActivo({ params, searchParams }: { params: Pr
           <span>Registrado por {quien?.nombre ?? "un supervisor"} el {a.registrado ? fCorta(a.registrado) : ""}. Revisa la ficha técnica, completa costo y garantía, y valídalo.</span>
           <input type="hidden" name="id" value={a.id} />
           <input type="hidden" name="volver" value={`/admin/activos/${a.id}`} />
-          <button className="btn primary small" type="submit">Validar equipo</button>
+          <BotonEnviar className="btn primary small" type="submit">Validar equipo</BotonEnviar>
         </form>
       )}
 
@@ -129,7 +130,7 @@ export default async function FichaActivo({ params, searchParams }: { params: Pr
           <form action={subirGarantia} className="stack" style={{ gap: 8 }}>
             <input type="hidden" name="id" value={a.id} />
             <input id="g-doc" name="garantia" type="file" accept="application/pdf,image/*" required aria-label="Archivo de garantía" />
-            <button className="btn small" type="submit">{docGarantia ? "Reemplazar garantía" : "Subir garantía"}</button>
+            <BotonEnviar className="btn small" type="submit">{docGarantia ? "Reemplazar garantía" : "Subir garantía"}</BotonEnviar>
           </form>
         </section>
       </div>
@@ -180,7 +181,7 @@ export default async function FichaActivo({ params, searchParams }: { params: Pr
           </div>
           <label className="field">Proveedor de garantía<select id="e-prov" name="proveedor_id" defaultValue={a.proveedor_id ?? ""}><option value="">Ninguno</option>{(prov ?? []).map((p) => <option key={p.id as number} value={p.id as number}>{p.nombre as string}</option>)}</select></label>
           <label className="field">Notas<textarea id="e-notas" name="notas" rows={3} defaultValue={a.notas ?? ""} /></label>
-          <button className="btn primary" type="submit">Guardar</button>
+          <BotonEnviar className="btn primary" type="submit">Guardar</BotonEnviar>
         </form>
       </div>
     </main>

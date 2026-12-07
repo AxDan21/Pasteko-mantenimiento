@@ -1,31 +1,34 @@
 "use client";
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cerrarSesion } from "@/app/login/actions";
 import IconoUI from "@/components/IconoUI";
+import SelectorTema from "@/components/SelectorTema";
 import type { Contador, Contadores } from "@/lib/contadores";
+import { iniciales } from "@/lib/format";
 import { conFiltros, esActivo, EVENTO_MES, GRUPOS, LLAVE_MES, LLAVE_ZONA } from "@/lib/menu-admin";
 import { mesActual } from "@/lib/panel";
-import { LLAVE_NAV } from "@/lib/tema";
 
-/** Accesos de la barra inferior en móvil; el resto vive en "Más". */
+/** Módulos visibles en la barra superior; el resto vive en "Más". */
+const BARRA = ["/admin", "/admin/tickets", "/admin/preventivos", "/aperturas", "/admin/activos", "/admin/sucursales", "/admin/gastos"];
+/** Accesos de la barra inferior en móvil. */
 const MOVIL = ["/admin", "/admin/tickets", "/admin/activos", "/admin/gastos"];
 const TODOS = GRUPOS.flatMap((g) => g.items);
 
 function Cuenta({ c }: { c?: Contador }) {
   if (!c || c.n <= 0) return null;
-  return <span className={`ash-n${c.alerta ? " alerta" : ""}`}>{c.n > 99 ? "99+" : c.n}</span>;
+  return <span className={`nav-n${c.alerta ? " alerta" : ""}`}>{c.n > 99 ? "99+" : c.n}</span>;
 }
 
-export default function AdminNav({ nombre, contadores }: { nombre: string; contadores: Contadores }) {
+export default function AdminNav({ nombre, contadores, acciones }: { nombre: string; contadores: Contadores; acciones: ReactNode }) {
   const path = usePathname();
   const [abierto, setAbierto] = useState(false);
   const [mes, setMes] = useState<string | null>(null);
   const [zona, setZona] = useState<string | null>(null);
-  const [mini, setMini] = useState(false);
 
-  // Periodo y ámbito elegidos en la barra superior: los enlaces del menú los conservan.
+  // Periodo y ámbito elegidos: los enlaces del menú los conservan.
   useEffect(() => {
     const leer = () => {
       try {
@@ -40,101 +43,83 @@ export default function AdminNav({ nombre, contadores }: { nombre: string; conta
   }, []);
   const destino = (href: string) => conFiltros(href, mes, zona);
 
-  useEffect(() => setMini(document.documentElement.getAttribute("data-nav") === "mini"), []);
-  const alternarMini = () => {
-    const nuevo = !mini;
-    if (nuevo) document.documentElement.setAttribute("data-nav", "mini");
-    else document.documentElement.removeAttribute("data-nav");
-    try { localStorage.setItem(LLAVE_NAV, nuevo ? "mini" : "completo"); } catch { /* opcional */ }
-    setMini(nuevo);
-  };
-
   useEffect(() => setAbierto(false), [path]);
   useEffect(() => {
     if (!abierto) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
     document.addEventListener("keydown", esc);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+    return () => document.removeEventListener("keydown", esc);
   }, [abierto]);
 
-  const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "A";
-  const masActivo = TODOS.some((it) => !MOVIL.includes(it.href) && esActivo(it, path));
-  const pendientesMas = TODOS.filter((it) => !MOVIL.includes(it.href) && it.clave).some((it) => (contadores[it.clave!]?.n ?? 0) > 0);
+  const alternar = () => setAbierto((a) => !a);
+  const fueraDeBarra = TODOS.filter((it) => !BARRA.includes(it.href));
+  const fueraDeMovil = TODOS.filter((it) => !MOVIL.includes(it.href));
+  const pendiente = (lista: typeof TODOS) => lista.some((it) => it.clave && (contadores[it.clave]?.n ?? 0) > 0);
 
   return (
     <>
-      {/* Barra superior solo en móvil */}
-      <header className="ash-mtop no-print">
-        <button type="button" className="ash-ibtn" onClick={() => setAbierto(true)} aria-label="Abrir menú" aria-expanded={abierto} aria-controls="ash-side">
-          <IconoUI nombre="menu" tam={22} />
-        </button>
-        <Link href="/admin" className="ash-brand">
-          <span className="brand-mark">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mascota.webp" alt="" />
-          </span>
-          <b>Pasteko Mantenimiento</b>
-        </Link>
-      </header>
-
-      {abierto && <div className="ash-scrim no-print" onClick={() => setAbierto(false)} aria-hidden="true" />}
-
-      <aside id="ash-side" className={`ash-side no-print${abierto ? " open" : ""}`} aria-label="Navegación del panel">
-        <div className="ash-side-top">
-          <Link href="/admin" className="ash-brand" title="Pasteko Mantenimiento">
-            <span className="brand-mark">
+      <header className="nav no-print">
+        <div className="nav-in">
+          <Link href="/admin" className="nav-logo">
+            <span className="nav-teko">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascota.webp" alt="" />
             </span>
-            <span className="ash-txt">
-              <b>Pasteko</b>
-              <small>Mantenimiento</small>
-            </span>
+            <b>Mantenimiento</b>
           </Link>
-          <button type="button" className="ash-ibtn ash-close" onClick={() => setAbierto(false)} aria-label="Cerrar menú">
-            <IconoUI nombre="cerrar" tam={20} />
-          </button>
-        </div>
 
-        <nav className="ash-nav" aria-label="Módulos del panel">
+          <nav className="nav-links" aria-label="Módulos del panel">
+            {BARRA.map((href) => {
+              const it = TODOS.find((x) => x.href === href)!;
+              return (
+                <Link key={href} href={destino(href)} className="nav-a" aria-current={esActivo(it, path) ? "page" : undefined}>
+                  {it.label}
+                  <Cuenta c={it.clave ? contadores[it.clave] : undefined} />
+                </Link>
+              );
+            })}
+            <button type="button" className="nav-a" onClick={alternar} aria-expanded={abierto} aria-controls="nav-panel"
+              aria-current={fueraDeBarra.some((it) => esActivo(it, path)) ? "page" : undefined}>
+              Más
+              {pendiente(fueraDeBarra) && <i className="nav-punto" aria-hidden="true" />}
+            </button>
+          </nav>
+
+          <div className="nav-der">
+            <div className="nav-acc">{acciones}</div>
+            <button type="button" className="nav-avatar" onClick={alternar} aria-expanded={abierto} aria-controls="nav-panel" aria-label={`Menú y cuenta de ${nombre}`} title={nombre}>
+              {iniciales(nombre)}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {abierto && <div className="nav-velo no-print" onClick={() => setAbierto(false)} aria-hidden="true" />}
+
+      <div id="nav-panel" className={`nav-panel no-print${abierto ? " abierto" : ""}`}>
+        <nav className="nav-grupos" aria-label="Todos los módulos">
           {GRUPOS.map((g, i) => (
-            <div key={g.titulo ?? i} className="ash-grp">
-              {g.titulo && <span className="ash-grp-t">{g.titulo}</span>}
-              {g.items.map((it) => {
-                const c = it.clave ? contadores[it.clave] : undefined;
-                return (
-                  <Link key={it.href} href={destino(it.href)} className="ash-a" aria-current={esActivo(it, path) ? "page" : undefined}
-                    title={mini ? `${it.label}${c && c.n > 0 ? ` · ${c.n} pendientes` : ""}` : undefined}>
-                    <IconoUI nombre={it.icono} className="ash-i" />
-                    <span className="ash-txt">{it.label}</span>
-                    <Cuenta c={c} />
-                  </Link>
-                );
-              })}
+            <div key={g.titulo ?? i} className="nav-grupo">
+              <span>{g.titulo ?? "Inicio"}</span>
+              {g.items.map((it) => (
+                <Link key={it.href} href={destino(it.href)} aria-current={esActivo(it, path) ? "page" : undefined} onClick={() => setAbierto(false)}>
+                  {it.label}
+                  <Cuenta c={it.clave ? contadores[it.clave] : undefined} />
+                </Link>
+              ))}
             </div>
           ))}
         </nav>
-
-        <div className="ash-foot">
-          <Link href="/servicio" className="ash-a" title={mini ? "Mis hojas de servicio" : undefined}>
-            <IconoUI nombre="hojas" className="ash-i" />
-            <span className="ash-txt">Mis hojas de servicio</span>
-          </Link>
-          <button type="button" className="ash-a ash-plegar" onClick={alternarMini} aria-pressed={mini}
-            aria-label={mini ? "Expandir menú lateral" : "Contraer menú lateral"} title={mini ? "Expandir menú" : undefined}>
-            <IconoUI nombre={mini ? "derecha" : "izquierda"} className="ash-i" />
-            <span className="ash-txt">Contraer menú</span>
-          </button>
-          <div className="ash-user">
-            <span className="ash-avatar" aria-hidden="true" title={nombre}>{iniciales}</span>
-            <span className="ash-user-n ash-txt"><b>{nombre}</b><small>Administración</small></span>
-            <form action={cerrarSesion} className="ash-salir-f">
-              <button type="submit" className="ash-salir">Salir</button>
-            </form>
-          </div>
+        <div className="nav-cuenta">
+          <span><b>{nombre}</b><small>Administración</small></span>
+          <Link href="/servicio" className="btn small">Mis hojas de servicio</Link>
+          <SelectorTema className="btn small nav-tema-panel" />
+          <form action={cerrarSesion}>
+            <BotonEnviar type="submit" className="btn small">Salir</BotonEnviar>
+          </form>
+          <button type="button" className="ui-ibtn" onClick={() => setAbierto(false)} aria-label="Cerrar menú"><IconoUI nombre="cerrar" tam={20} /></button>
         </div>
-      </aside>
+      </div>
 
       {/* Barra inferior solo en móvil */}
       <nav className="ash-bnav no-print" aria-label="Accesos rápidos">
@@ -149,10 +134,10 @@ export default function AdminNav({ nombre, contadores }: { nombre: string; conta
             </Link>
           );
         })}
-        <button type="button" onClick={() => setAbierto(true)} aria-current={masActivo ? "page" : undefined} aria-controls="ash-side" aria-expanded={abierto}>
+        <button type="button" onClick={alternar} aria-current={fueraDeMovil.some((it) => esActivo(it, path)) ? "page" : undefined} aria-controls="nav-panel" aria-expanded={abierto}>
           <IconoUI nombre="menu" className="ash-i" />
           <span>Más</span>
-          {pendientesMas && <i className="punto" aria-hidden="true" />}
+          {pendiente(fueraDeMovil) && <i className="punto" aria-hidden="true" />}
         </button>
       </nav>
     </>

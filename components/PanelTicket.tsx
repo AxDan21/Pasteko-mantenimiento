@@ -1,7 +1,9 @@
 import IconoUI from "@/components/IconoUI";
 import { Estado, Prioridad } from "@/components/Insignias";
 import Link from "next/link";
+import AvanceTicket from "@/components/AvanceTicket";
 import BotonEnviar from "@/components/BotonEnviar";
+import NotaTeko from "@/components/NotaTeko";
 import { asignarTecnico, cambiarEstado } from "@/app/admin/tickets/actions";
 import { hoy } from "@/lib/panel";
 import { createClient } from "@/lib/supabase/server";
@@ -9,8 +11,6 @@ import { ABIERTOS, ESTADOS, PRIORIDAD, VENDER, duracion, enlaceWhatsApp, folioTi
 
 const fmt = (s: string) =>
   new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(s));
-
-const PASOS = ["Reportado", "Asignado", "En camino", "Cerrado"];
 
 /** Detalle compacto de un reporte junto a la lista de Servicio, con las acciones de siempre. */
 export default async function PanelTicket({ id, cerrar }: { id: string; cerrar: string }) {
@@ -38,13 +38,12 @@ export default async function PanelTicket({ id, cerrar }: { id: string; cerrar: 
   const abierto = ABIERTOS.includes(t.estado);
   const tecnico = (tecnicos ?? []).find((p) => p.id === t.tecnico_id);
   const wa = enlaceWhatsApp(t.reporta_tel, `Hola ${t.reporta_nombre.split(" ")[0]}, soy de Mantenimiento. Sobre tu reporte ${folio} (${t.equipo}): `);
-  const paso = t.estado === "abierto" ? 0 : t.estado === "asignado" ? 1 : t.estado === "en_proceso" ? 2 : 3;
   const hoyISO = hoy();
   const garantiaHasta = (garantia.data as { garantia_hasta: string | null } | null)?.garantia_hasta;
   const enGarantia = !!garantiaHasta && garantiaHasta >= hoyISO;
 
   return (
-    <aside className={`tkp card p-${t.prioridad}`} aria-label={`Detalle del reporte ${folio}`}>
+    <aside className="tkp card" aria-label={`Detalle del reporte ${folio}`}>
       <header className="tkp-cab">
         <div className="tkp-cab-t">
           <div className="tkb-l1">
@@ -58,13 +57,7 @@ export default async function PanelTicket({ id, cerrar }: { id: string; cerrar: 
         <Link href={cerrar} className="tkp-x" scroll={false} aria-label="Cerrar detalle"><IconoUI nombre="cerrar" tam={20} /></Link>
       </header>
 
-      <ol className="tkp-pasos" aria-label="Etapa del reporte">
-        {PASOS.map((p, i) => (
-          <li key={p} className={i < paso || (i === paso && !abierto) ? "hecho" : i === paso ? "ahora" : undefined} aria-current={i === paso ? "step" : undefined}>
-            {i === 3 && t.estado === "cancelado" ? "Cancelado" : p}
-          </li>
-        ))}
-      </ol>
+      <AvanceTicket estado={t.estado} />
 
       <div className={`tkp-reloj ${abierto && tm.vencido ? "bad" : abierto && tm.proximo ? "warn" : ""}`}>
         <b className="num">{duracion(tm.horas)}</b>
@@ -77,7 +70,8 @@ export default async function PanelTicket({ id, cerrar }: { id: string; cerrar: 
         <div><dt>Técnico</dt><dd>{tecnico?.nombre ?? "Sin asignar"}</dd></div>
         <div><dt>Equipo</dt><dd>{t.activo_id ? <Link href={`/admin/activos/${t.activo_id}`} className="num">{t.activo_id}</Link> : "Sin código"}</dd></div>
       </dl>
-      {t.detalle && <p className="tkd-detalle">“{t.detalle}”</p>}
+      {t.detalle && <blockquote className="tkd-detalle">“{t.detalle}”<cite>{t.reporta_nombre}, tienda</cite></blockquote>}
+      <NotaTeko estado={t.estado} conEquipo={!!t.activo_id} hoja={(hoja as { folio: number } | null)?.folio} />
       {enGarantia && <p className="note warn tkp-nota">Equipo en garantía hasta el {garantiaHasta}: llama al proveedor antes de pagar una reparación.</p>}
 
       {abierto && (
@@ -90,7 +84,7 @@ export default async function PanelTicket({ id, cerrar }: { id: string; cerrar: 
               {(tecnicos ?? []).map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.rol === "admin" ? " (admin)" : ""}</option>)}
             </select>
           </label>
-          <BotonEnviar texto={tecnico ? "Reasignar" : "Asignar"} />
+          <BotonEnviar texto={tecnico ? "Reasignar" : "Asignar"} clase={tecnico ? "btn" : "btn primary"} />
         </form>
       )}
 
@@ -127,7 +121,7 @@ function EstadoBtn({ id, estado, texto }: { id: string; estado: string; texto: s
     <form action={cambiarEstado}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="estado" value={estado} />
-      <button className="btn small">{texto}</button>
+      <BotonEnviar className="btn small">{texto}</BotonEnviar>
     </form>
   );
 }

@@ -29,7 +29,7 @@ export default async function EtiquetasCenso({ searchParams }: { searchParams: P
 
   return (
     <>
-      <Header items={[{ href: "/censo", label: "Censo" }, { href: "/censo/etiquetas", label: "Etiquetas QR", activo: true }]} salir sub={perfil.nombre} />
+      <Header items={[{ href: "/censo", label: "Censo" }, { href: "/censo/etiquetas", label: "Etiquetas QR", activo: true }]} salir usuario={perfil.nombre} />
       <main className="wrap">
         <div className="head-row no-print">
           <div>

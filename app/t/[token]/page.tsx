@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -99,12 +100,12 @@ export default async function Seguimiento({ params, searchParams }: { params: Pr
                 Agregar un comentario para Mantenimiento
                 <textarea name="texto" rows={2} maxLength={600} required placeholder="Ej. Ahora también gotea agua" />
               </label>
-              <button className="btn">Enviar comentario</button>
+              <BotonEnviar className="btn">Enviar comentario</BotonEnviar>
             </form>
             <form action={cancelarTicket} className="tk-cancel">
               <input type="hidden" name="token" value={token} />
               <span className="sub" style={{ margin: 0 }}>¿El equipo ya funciona solo?</span>
-              <button className="btn small">Ya funciona, cancelar reporte</button>
+              <BotonEnviar className="btn small">Ya funciona, cancelar reporte</BotonEnviar>
             </form>
           </section>
         )}

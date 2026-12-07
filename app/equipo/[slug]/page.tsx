@@ -87,7 +87,7 @@ export default async function FichaEquipo({ params }: { params: Promise<{ slug: 
                       <li key={i}>{p}</li>
                     ))}
                   </ol>
-                  {f.aviso_seguridad && <div className="note bad safety">⚠ {f.aviso_seguridad}</div>}
+                  {f.aviso_seguridad && <div className="note bad safety"><b>Cuidado:</b> {f.aviso_seguridad}</div>}
                 </details>
               ))
             ) : (

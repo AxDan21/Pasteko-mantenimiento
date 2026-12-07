@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import CopiarTexto from "@/components/CopiarTexto";
@@ -129,16 +130,16 @@ export default async function MiSemana({ searchParams }: { searchParams: Promise
                       <form action={actualizarPaso}>
                         <Ocultos id={r.id} ap={v.ap.id} volver={volver} />
                         <input type="hidden" name="estado" value="hecho" />
-                        <button className="sx-done" type="submit">
+                        <BotonEnviar className="sx-done" type="submit">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
                           Hecho
-                        </button>
+                        </BotonEnviar>
                       </form>
                       {r.estado === "bloqueado" ? (
                         <form action={actualizarPaso}>
                           <Ocultos id={r.id} ap={v.ap.id} volver={volver} />
                           <input type="hidden" name="estado" value="en_proceso" />
-                          <button className="sx-sec" type="submit">Desbloquear</button>
+                          <BotonEnviar className="sx-sec" type="submit">Desbloquear</BotonEnviar>
                         </form>
                       ) : (
                         <details className="sx-block">
@@ -154,7 +155,7 @@ export default async function MiSemana({ searchParams }: { searchParams: Promise
                                 ))}
                               </div>
                             </fieldset>
-                            <button className="btn small" type="submit">Marcar bloqueado</button>
+                            <BotonEnviar className="btn small" type="submit">Marcar bloqueado</BotonEnviar>
                           </form>
                         </details>
                       )}

@@ -24,7 +24,7 @@ export default async function VerHoja({
 
   return (
     <>
-      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir sub={s.perfil.nombre} />
+      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir usuario={s.perfil.nombre} />
       <main className="wrap">
         <div className="detail-head no-print">
           <Link href="/servicio" className="btn small">

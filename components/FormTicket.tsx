@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { crearTicket } from "@/app/t/actions";
+import IconoUI from "@/components/IconoUI";
 import { comprimirFoto } from "@/lib/imagen";
 import { DESDE, VENDER, avisoSeguridad, pideDetalle, solucionesPara, type Vender } from "@/lib/tickets";
 
@@ -198,7 +199,7 @@ export default function FormTicket({ activo, sintomas, faqs, abierto, foto }: Pr
               <button type="button" key={d} className={`tk-chip ${desde === d ? "on" : ""}`} onClick={() => setDesde(desde === d ? "" : d)} aria-pressed={desde === d}>{d}</button>
             ))}
           </div>
-          {seguridad && <div className="note bad tk-seg">⚠️ {seguridad}</div>}
+          {seguridad && <div className="note bad tk-seg" role="alert"><b>Cuidado:</b> {seguridad}</div>}
         </section>
       )}
 
@@ -263,7 +264,7 @@ export default function FormTicket({ activo, sintomas, faqs, abierto, foto }: Pr
               {fotos.length < 3 && (
                 <label className="tk-foto add">
                   <input type="file" accept="image/*" capture="environment" multiple onChange={(e) => { agregarFotos(e.target.files); e.target.value = ""; }} />
-                  <span aria-hidden>📷</span><small>{fotos.length ? "Otra foto" : "Tomar foto"}</small>
+                  <IconoUI nombre="foto" tam={26} /><small>{fotos.length ? "Otra foto" : "Tomar foto"}</small>
                 </label>
               )}
             </div>

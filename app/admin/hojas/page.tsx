@@ -9,6 +9,7 @@ import { fecha, folio, mxn } from "@/lib/format";
 import { nombreMes } from "@/lib/panel";
 import type { Hoja } from "@/lib/types";
 import Seccion from "@/components/Seccion";
+import TekoVacio from "@/components/TekoVacio";
 import { vistasServicio } from "@/lib/secciones";
 import { folioTicket } from "@/lib/tickets";
 
@@ -70,6 +71,7 @@ export default async function PanelHojas({ searchParams }: { searchParams: Promi
         sub="Las tiendas reportan desde el QR del equipo; el técnico lo atiende y su hoja de servicio cierra el reporte."
         vistas={vistas}
         activa="hojas"
+        teko
         acciones={
           <a className="btn" href={`/admin/exportar?${new URLSearchParams({ ...f, mes } as Record<string, string>).toString()}`}>
             Descargar CSV
@@ -148,11 +150,9 @@ export default async function PanelHojas({ searchParams }: { searchParams: Promi
           </table>
         </div>
       ) : (
-        <div className="ui-vacio">
-          <b>Sin hojas con estos filtros</b>
-          <p>Cambia el mes o la zona en la barra superior, o quita filtros. Las hojas aparecen aquí en cuanto un técnico las envía.</p>
-          {hayFiltros && <Link className="btn small" href={limpiar}>Quitar filtros</Link>}
-        </div>
+        <TekoVacio titulo="Sin hojas con estos filtros" accion={hayFiltros && <Link className="btn small" href={limpiar}>Quitar filtros</Link>}>
+          Cambia el mes o la zona, o quita filtros. Las hojas aparecen en cuanto un técnico las envía.
+        </TekoVacio>
       )}
     </main>
   );

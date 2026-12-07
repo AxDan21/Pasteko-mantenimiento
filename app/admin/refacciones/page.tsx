@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import BuscarEnLista from "@/components/BuscarEnLista";
@@ -60,7 +61,7 @@ export default async function Refacciones() {
             <label className="field">Mínimo<input name="minimo" type="number" min="0" defaultValue={1} /></label>
             <label className="field">Costo unitario<input name="costo" type="number" min="0" step="0.01" required /></label>
           </fieldset>
-          <div className="prv-form-pie"><button className="btn primary" type="submit">Agregar</button></div>
+          <div className="prv-form-pie"><BotonEnviar className="btn primary" type="submit">Agregar</BotonEnviar></div>
         </form>
       </Desplegable>
 
@@ -88,9 +89,9 @@ export default async function Refacciones() {
                     <td data-label="Ubicación">{x.ubicacion}</td>
                     <td data-label="Stock">
                       <span className="stepper">
-                        <form action={ajustarStock}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="delta" value="-1" /><button type="submit" aria-label={`Restar una pieza de ${x.nombre}`}>−</button></form>
+                        <form action={ajustarStock}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="delta" value="-1" /><BotonEnviar type="submit" aria-label={`Restar una pieza de ${x.nombre}`}>−</BotonEnviar></form>
                         <b className="num">{x.stock}</b>
-                        <form action={ajustarStock}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="delta" value="1" /><button type="submit" aria-label={`Sumar una pieza de ${x.nombre}`}>+</button></form>
+                        <form action={ajustarStock}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="delta" value="1" /><BotonEnviar type="submit" aria-label={`Sumar una pieza de ${x.nombre}`}>+</BotonEnviar></form>
                       </span>
                     </td>
                     <td data-label="Mínimo" className="r num">{x.minimo}</td>

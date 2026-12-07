@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Header from "@/components/Header";
+import TekoVacio from "@/components/TekoVacio";
 import { sesion } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fecha, folio, mxn } from "@/lib/format";
@@ -29,7 +30,7 @@ export default async function MisHojas() {
 
   return (
     <>
-      <Header items={items} salir sub={s.perfil.nombre} />
+      <Header items={items} salir usuario={s.perfil.nombre} />
       <main className="wrap">
         <div className="head-row">
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
@@ -76,10 +77,7 @@ export default async function MisHojas() {
             ))}
           </div>
         ) : (
-          <div className="card">
-            <h3>Aún no tienes hojas de servicio</h3>
-            <p className="sub">Al terminar cada visita, toca &quot;Nueva hoja de servicio&quot;, toma las fotos y pide la firma de la tienda.</p>
-          </div>
+          <TekoVacio titulo="Aún no tienes hojas de servicio">Al terminar cada visita, toca &quot;Nueva hoja de servicio&quot;, toma las fotos y pide la firma de la tienda.</TekoVacio>
         )}
       </main>
     </>

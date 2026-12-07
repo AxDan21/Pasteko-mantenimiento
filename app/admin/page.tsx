@@ -6,12 +6,13 @@ import IconoUI from "@/components/IconoUI";
 import Kpi from "@/components/Kpi";
 import { Estado } from "@/components/Insignias";
 import SucursalesMes from "@/components/SucursalesMes";
+import SelectorMes from "@/components/SelectorMes";
+import TekoVacio from "@/components/TekoVacio";
 import { Anillo, BarrasH, corto, Dona, Medidor, PALETA, Sparkline } from "@/components/Graficas";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { acumuladoPorActivo, leerAjustes } from "@/lib/datos";
 import { mxn } from "@/lib/format";
-import type { NombreIcono } from "@/lib/iconos";
 import {
   diasEntre, estadoGarantia, estadoPreventivo, hoy, MESES, mesActual, mesCorto, mesValido, nombreMes,
   rangoFechas, recomendacion, sumarDias, sumarMeses,
@@ -50,6 +51,18 @@ function ErrorDatos({ fuente }: { fuente: string }) {
   );
 }
 
+/** Cifra grande del encabezado; toda la tarjeta lleva al módulo que la explica. */
+function Cifra({ href, titulo, valor, nombre, detalle, grafica }: { href: string; titulo: string; valor: ReactNode; nombre?: string; detalle: ReactNode; grafica?: ReactNode }) {
+  return (
+    <Link href={href} className="rz-cifra">
+      <span className="rz-cifra-h">{titulo}</span>
+      <b className="num" title={nombre}>{valor}</b>
+      <span className="rz-cifra-s">{detalle}</span>
+      {grafica && <span className="rz-cifra-g">{grafica}</span>}
+    </Link>
+  );
+}
+
 /** Encabezado de sección (Operación, Dinero) con línea divisoria. */
 function Seccion({ id, titulo, children, accion }: { id: string; titulo: string; children: ReactNode; accion?: ReactNode }) {
   return (
@@ -73,7 +86,10 @@ function Tarjeta({ id, titulo, sub, mas, className = "", children }: { id: strin
   );
 }
 
-type Pendiente = { sev: "bad" | "warn"; icono: NombreIcono; titulo: string; detalle: string; href: string; accion: string };
+type Pendiente = { sev: "urgente" | "bad" | "warn"; titulo: string; detalle: string; href: string; accion: string; tiempo?: string };
+
+const NUMEROS = ["Cero", "Un", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez", "Once", "Doce"];
+const enPalabras = (n: number) => NUMEROS[n] ?? String(n);
 
 export default async function Resumen({ searchParams }: { searchParams: Promise<{ mes?: string; zona?: string }> }) {
   await requireAdmin();
@@ -229,45 +245,53 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
   const cajaSaldo = ajustes.fondo_caja_chica - cajaUsada;
   const montoPP = ppAmb.reduce((s, x) => s + Number(x.monto), 0);
 
+  const sinGasto = sucursales.filter((x) => enAmbito(x.id) && (fallasSuc.get(x.id) ?? 0) > 0 && !(gastoSuc.get(x.id) ?? 0));
+  const antiguo = (l: TkAbierto[]) => (l.length ? hace(l.reduce((m, x) => (x.creado < m ? x.creado : m), l[0].creado)) : undefined);
+
   /** Lo que hay que resolver hoy, ordenado por impacto: primero lo que detiene la venta o ya cuesta dinero. */
   const pendientes: Pendiente[] = [];
   if (tkUrg.length) pendientes.push({
-    sev: "bad", icono: "falla", href: "/admin/tickets", accion: "Atender",
+    sev: "urgente", href: "/admin/tickets?f=urgentes", accion: "Atender", tiempo: antiguo(tkUrg),
     titulo: plural(tkUrg.length, "reporte urgente de tienda", "reportes urgentes de tiendas"),
     detalle: sinAsignar(tkUrg) ? `${sinAsignar(tkUrg)} sin técnico asignado` : "Todos tienen técnico asignado",
   });
   if (vencidos.length) pendientes.push({
-    sev: "bad", icono: "reloj", href: conZona("/admin/preventivos?estado=Vencido"), accion: "Reprogramar",
+    sev: "bad", href: conZona("/admin/preventivos?estado=Vencido"), accion: "Reprogramar", tiempo: vencidos[0] ? `${diasEntre(vencidos[0].fecha, h)} d` : undefined,
     titulo: plural(vencidos.length, "preventivo vencido", "preventivos vencidos"),
     detalle: `El más antiguo venció hace ${plural(diasEntre(vencidos[0].fecha, h), "día", "días")}`,
   });
+  if (sinGasto.length && !eG && !eH) pendientes.push({
+    sev: "warn", href: "#rz-suc", accion: "Ver sucursales",
+    titulo: sinGasto.length === 1 ? `${sinGasto[0].nombre} tiene fallas sin gasto` : `${sinGasto.length} tiendas con fallas sin gasto`,
+    detalle: "Puede estar sin costo o faltar la factura",
+  });
   if (!zona && esActual && proyeccion > presupuesto) pendientes.push({
-    sev: "bad", icono: "dinero", href: "/admin/gastos", accion: "Ver gastos",
+    sev: "bad", href: "/admin/gastos", accion: "Ver gastos",
     titulo: "El cierre proyectado rebasa el presupuesto",
     detalle: `Cerrarías en ${mxn(proyeccion)}, ${mxn(proyeccion - presupuesto)} arriba de ${mxn(presupuesto)}`,
   });
   if (pagadoGarantia.length) pendientes.push({
-    sev: "bad", icono: "escudo", href: "/admin/activos?rec=garantia", accion: "Revisar",
+    sev: "bad", href: "/admin/activos?rec=garantia", accion: "Revisar",
     titulo: plural(pagadoGarantia.length, "reparación pagada en garantía", "reparaciones pagadas en garantía"),
     detalle: "Se pagó un correctivo a un equipo que aún tenía garantía",
   });
   if (tkOtros.length) pendientes.push({
-    sev: "warn", icono: "servicio", href: "/admin/tickets", accion: sinAsignar(tkOtros) ? "Asignar" : "Ver",
+    sev: "warn", href: "/admin/tickets", accion: sinAsignar(tkOtros) ? "Asignar" : "Ver", tiempo: antiguo(tkOtros),
     titulo: plural(tkOtros.length, "reporte de tienda abierto", "reportes de tiendas abiertos"),
     detalle: sinAsignar(tkOtros) ? `${sinAsignar(tkOtros)} sin técnico asignado` : "En manos de un técnico",
   });
   if (porRevisar) pendientes.push({
-    sev: "warn", icono: "hojas", href: conZona("/admin/hojas?estado=Enviada"), accion: "Revisar",
+    sev: "warn", href: conZona("/admin/hojas?estado=Enviada"), accion: "Revisar",
     titulo: plural(porRevisar, "hoja de servicio por revisar", "hojas de servicio por revisar"),
     detalle: "Enviadas por técnicos, esperan tu visto bueno",
   });
   if (!zona && cajaSaldo < ajustes.fondo_caja_chica * 0.15) pendientes.push({
-    sev: "warn", icono: "caja", href: "/admin/caja", accion: "Reponer",
+    sev: "warn", href: "/admin/caja", accion: "Reponer",
     titulo: "Caja chica casi agotada",
     detalle: `Quedan ${mxn(Math.max(cajaSaldo, 0))} de ${mxn(ajustes.fondo_caja_chica)}`,
   });
   if (sinFactura) pendientes.push({
-    sev: "warn", icono: "caja", href: "/admin/caja", accion: "Completar",
+    sev: "warn", href: "/admin/caja", accion: "Completar",
     titulo: plural(sinFactura, "gasto de caja chica sin factura", "gastos de caja chica sin factura"),
     detalle: `Del mes de ${nombreMes(mes)}`,
   });
@@ -289,34 +313,60 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
   const zonaMayor = porZona[0];
   const equipoMayor = equiposFallan[0];
   const colorPres = pct > 100 ? "var(--bad)" : pct > ritmo + 5 ? "var(--chart-3)" : "var(--chart-1)";
-  const urgentes = pendientes.filter((x) => x.sev === "bad").length;
   const fechaLarga = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(new Date());
   const ambitoTxt = zona ? zonaCorta(zona) : "todas las zonas";
-  const titular = !esActual
-    ? `Resumen de ${nombreMes(mes)}`
-    : pendientes.length
-      ? `${plural(pendientes.length, "pendiente requiere", "pendientes requieren")} tu atención`
-      : "Todo en orden por hoy";
   const abiertos = tickets.length;
+  const metaMedia = resueltos.length ? resueltos.reduce((n, x) => n + tiempo(x).meta, 0) / resueltos.length : null;
+  const mesTitulo = nombreMes(mes).replace(/^./, (c) => c.toUpperCase());
+  const nTiendas = sucursales.filter((x) => enAmbito(x.id)).length;
+
+  // Titular de dos líneas: el estado real y el pendiente principal.
+  const titular = caidas.length ? "Faltan datos."
+    : !esActual ? "Mes cerrado."
+      : tkUrg.length ? (tkUrg.length === 1 ? "Hay una urgencia." : `${enPalabras(tkUrg.length)} urgencias abiertas.`)
+        : pendientes.some((x) => x.sev === "bad") ? "Hay algo que atender."
+          : "Todo en orden.";
+  const segunda = !esActual ? `Así quedó ${nombreMes(mes)}.`
+    : nuevos.length ? (nuevos.length === 1 ? "Un ticket espera respuesta." : `${enPalabras(nuevos.length)} tickets esperan respuesta.`)
+      : abiertos ? (abiertos === 1 ? "Un ticket sigue abierto." : `${enPalabras(abiertos)} tickets siguen abiertos.`)
+        : pendientes.length ? `${pendientes[0].titulo}.`
+          : "No hay tickets abiertos.";
+
+  // Globo de Teko: lo más importante, calculado con los datos reales.
+  const zonasUrg = Array.from(new Set(tkUrg.map((x) => zonaDe.get(x.sucursal_id)).filter(Boolean))) as string[];
+  const globo = eTk ? { texto: "No pude leer los tickets", href: `/admin${qs()}` }
+    : tkUrg.length ? { texto: `${plural(tkUrg.length, "urgente", "urgentes")}${zonasUrg.length === 1 ? ` en ${zonaCorta(zonasUrg[0])}` : ""}`, href: "/admin/tickets?f=urgentes" }
+      : vencidos.length ? { texto: plural(vencidos.length, "preventivo vencido", "preventivos vencidos"), href: conZona("/admin/preventivos?estado=Vencido") }
+        : nuevos.length ? { texto: plural(nuevos.length, "ticket sin técnico", "tickets sin técnico"), href: "/admin/tickets?f=sin_asignar" }
+          : porRevisar ? { texto: plural(porRevisar, "hoja por revisar", "hojas por revisar"), href: conZona("/admin/hojas?estado=Enviada") }
+            : { texto: "Sin urgencias por ahora", href: "/admin/tickets" };
 
   return (
     <main className="wrap dash rz">
       {/* ---------- Encabezado ---------- */}
-      <header className="rs-head">
-        <div className="rs-tit">
-          <p className="eyebrow">{esActual ? `${fechaLarga} · corte al día ${Number(h.slice(8))}` : "Mes cerrado"} · {ambitoTxt}</p>
-          <h1 className="page-h">{titular}</h1>
-          <p className="rs-lede">
+      <header className="rz-hero">
+        <div className="rz-hero-t">
+          <p className="rz-hero-mes">{mesTitulo}</p>
+          <SelectorMes mes={mes} mesHoy={mesHoy} zona={zona} />
+          <h1>{titular}<span>{segunda}</span></h1>
+          <p className="rz-lede">
             {eG ? <>No se pudieron cargar los gastos del mes.</> : total > 0 ? (
               <>
                 {esActual ? "Llevas" : "Se gastaron"} <b className="num">{mxn(total)}</b>
                 {zona ? <> en {zonaCorta(zona)} ({totalGlobal ? Math.round((total / totalGlobal) * 100) : 0}% del gasto total)</> : null}
-                {!zona && esActual ? <> y cerrarías en <b className={`num${proyeccion > presupuesto ? " rs-mal" : ""}`}>{mxn(proyeccion)}</b>{presupuesto ? <> ({((proyeccion / presupuesto) * 100).toFixed(0)}% del presupuesto)</> : null}</> : null}.
+                {!zona && esActual ? <> y cerrarías en <b className={`num${proyeccion > presupuesto ? " rz-mal" : ""}`}>{mxn(proyeccion)}</b>{presupuesto ? <> ({((proyeccion / presupuesto) * 100).toFixed(0)}% del presupuesto)</> : null}</> : null}.
               </>
             ) : <>Sin gastos registrados en {nombreMes(mes)}{zona ? ` en ${zonaCorta(zona)}` : ""}.</>}
             {!zona && zonaMayor?.actual ? <> Zona con más gasto: <b>{zonaCorta(zonaMayor.z)}</b>.</> : null}
             {equipoMayor ? <> Equipo que más falla: <b>{equipoMayor.equipo}</b>.</> : null}
           </p>
+          <p className="rz-corte">{esActual ? `${fechaLarga} · corte al día ${Number(h.slice(8))}` : "Mes cerrado"} · {ambitoTxt}</p>
+        </div>
+        <div className="rz-hero-teko">
+          <Link href={globo.href} className="rz-globo">{globo.texto}</Link>
+          <span className="rz-circulo" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascota.webp" alt="Teko, la mascota de Pasteko" className="teko flota" />
         </div>
       </header>
 
@@ -330,30 +380,50 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         </div>
       )}
 
-      {/* ---------- Atención + reportes abiertos ---------- */}
-      <div className="rz-bandeja">
-        <section className="dcard rz-card" aria-labelledby="rz-hoy">
-          <header>
-            <div><h3 id="rz-hoy">Requiere tu atención</h3><p>Ordenado por impacto: primero lo que detiene la venta o ya cuesta dinero.</p></div>
-            {pendientes.length > 0 && <Estado tono={urgentes ? "bad" : "warn"}>{plural(pendientes.length, "pendiente", "pendientes")}</Estado>}
-          </header>
-          {pendientes.length ? (
-            <ul className="rz-tareas">
-              {pendientes.map((x) => (
-                <li key={x.titulo}>
-                  <span className={`ui-ic lg ${x.sev}`}><IconoUI nombre={x.icono} tam={17} grosor={2} /></span>
+      {/* ---------- Cifras del mes ---------- */}
+      <div className="rz-cifras">
+        <Cifra href={`/admin/gastos${qs()}`} titulo={zona ? `Gasto de ${zonaCorta(zona)}` : "Gasto del mes"} valor={eG ? "—" : corto(total)} nombre={eG ? undefined : mxn(total)}
+          detalle={eG ? "Sin datos" : <Delta actual={!zona && esActual ? proyeccion : total} anterior={totalAnt} texto={!zona && esActual ? `proyectado vs ${mesCorto(anterior)}` : `vs ${mesCorto(anterior)}`} />}
+          grafica={!eG && <Sparkline valores={serieGasto} />} />
+        <Cifra href="/admin/tickets" titulo="Tickets abiertos" valor={eTk ? "—" : abiertos}
+          detalle={eTk ? "Sin datos" : tkUrg.length ? <b className="rz-urge">{plural(tkUrg.length, "urgente", "urgentes")}</b> : "Ninguno urgente"} />
+        <Cifra href="/admin/tickets?f=resueltos" titulo="Respuesta promedio" valor={promedio === null ? "—" : duracion(promedio)}
+          detalle={promedio === null || metaMedia === null ? "Sin tickets resueltos en 30 días"
+            : <span className={`d-delta ${promedio <= metaMedia ? "ok" : "bad"}`}><b>{promedio <= metaMedia ? "Dentro" : "Fuera"}</b> de la meta de {duracion(metaMedia)}</span>} />
+        <Cifra href={conZona("/admin/preventivos")} titulo="Preventivos al día" valor={eP ? "—" : <>{hechos}<small> de {prevMes.length}</small></>}
+          detalle={eP ? "Sin datos" : vencidos.length ? <b className="rz-mal">{plural(vencidos.length, "vencido", "vencidos")}</b> : prevMes.length ? "Nada vencido" : "Nada programado este mes"}
+          grafica={!eP && prevMes.length > 0 && <Anillo pct={(hechos / prevMes.length) * 100} color="var(--ok-fuerte)" tam={48} grosor={6} />} />
+      </div>
+
+      {/* ---------- Atención ---------- */}
+      <section className="dcard rz-card" aria-labelledby="rz-hoy">
+        <header>
+          <div><h3 id="rz-hoy">Requiere tu atención</h3></div>
+          {pendientes.length > 0 && <span className="rz-cuenta">{plural(pendientes.length, "pendiente", "pendientes")}</span>}
+        </header>
+        {pendientes.length ? (
+          <ul className="rz-tareas">
+            {pendientes.map((x) => (
+              <li key={x.titulo}>
+                <Link href={x.href}>
+                  <i className={`rz-dot ${x.sev}`} aria-hidden="true" />
                   <span className="rz-tarea-t"><b>{x.titulo}</b><small>{x.detalle}</small></span>
-                  <Link href={x.href} className={`btn small${x.sev === "bad" ? " primary" : ""}`}>{x.accion}</Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rs-calma">
-              <IconoUI nombre="check" tam={18} grosor={2.4} />
-              {caidas.length ? "Nada pendiente en las fuentes que sí respondieron." : "Todo en orden. No hay nada urgente por ahora."}
-            </p>
-          )}
-        </section>
+                  {x.tiempo && <span className="rz-tiempo num">{x.tiempo}</span>}
+                  <span className="sr-only">{x.accion}</span>
+                  <IconoUI nombre="derecha" tam={16} grosor={2.2} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <TekoVacio titulo="Nada pendiente">{caidas.length ? "En las fuentes que sí respondieron." : "No hay nada urgente por ahora."}</TekoVacio>
+        )}
+      </section>
+
+      <div className="rz-grid">
+          <Tarjeta id="rz-mensual" titulo="Gasto de 6 meses" sub={`Hojas de proveedores, gastos con factura y caja chica · 6 meses${zona ? ` · ${zonaCorta(zona)} contra el presupuesto global` : ""}`}>
+            {eG ? <ErrorDatos fuente="los gastos" /> : <GraficaMensual datos={meses.map((m, i) => ({ etiqueta: mesCorto(m), valor: serieGasto[i], actual: m === mes, parcial: m === mesHoy }))} presupuesto={presupuesto} />}
+          </Tarjeta>
 
         <section className="dcard rz-card" aria-labelledby="rz-rep">
           <header>
@@ -378,7 +448,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
               </div>
             </>
           ) : (
-            <div className="ui-vacio"><b>Sin reportes abiertos</b><p>Cuando una tienda escanee el QR de un equipo y reporte una falla, aparecerá aquí.</p></div>
+            <TekoVacio titulo="Sin reportes abiertos">Cuando una tienda escanee el QR de un equipo y reporte una falla, aparecerá aquí.</TekoVacio>
           )}
           <div className="rz-pie">
             {aTiempo !== null && (
@@ -394,6 +464,23 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         </section>
       </div>
 
+          <Tarjeta id="rz-suc" titulo="Sucursales del mes" sub={`Dónde se movió el mantenimiento en ${nombreMes(mes)}: gasto y fallas (correctivos) por tienda.`} mas={{ href: "/admin/sucursales", texto: "Mapa" }}>
+            {eG || eH ? <ErrorDatos fuente={eG ? "los gastos" : "las hojas de servicio"} /> : (
+              <SucursalesMes
+                mes={mes}
+                mesNombre={nombreMes(mes)}
+                meses={meses.map((x) => mesCorto(x))}
+                zonas={(zona ? [zona] : todasZonas).map((z) => ({
+                  zona: z,
+                  tiendas: sucursales.filter((s) => s.zona === z).map((s) => ({
+                    id: s.id, nombre: s.nombre, gasto: gastoSuc.get(s.id) ?? 0, fallas: fallasSuc.get(s.id) ?? 0,
+                    hist: meses.map((x) => gastoSucMes.get(`${s.id}|${x}`) ?? 0),
+                  })),
+                }))}
+              />
+            )}
+          </Tarjeta>
+
       {/* ---------- OPERACIÓN ---------- */}
       <Seccion id="rz-op" titulo="Operación">
         <div className="rz-kpis">
@@ -401,10 +488,6 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
             valor={eH ? "—" : fallasMes.length}
             detalle={eH ? "Sin datos" : <Delta actual={fallasMes.length} anterior={fallasAnt.length} texto={`vs ${mesCorto(anterior)}`} />}
             grafica={!eH && <Sparkline valores={serieFallas} color="var(--bad)" />} />
-          <Kpi href={conZona("/admin/preventivos")} icono="escudo" tono="ok" titulo="Preventivos del mes"
-            valor={eP ? "—" : <>{hechos}<small> de {prevMes.length}</small></>}
-            detalle={eP ? "Sin datos" : prevMes.length ? "hechos del programa" : "Nada programado este mes"}
-            grafica={!eP && prevMes.length > 0 && <Anillo pct={(hechos / prevMes.length) * 100} color="var(--ok-fuerte)" tam={56} grosor={7}><b className="num">{Math.round((hechos / prevMes.length) * 100)}%</b></Anillo>} />
           <Kpi href={conZona("/admin/preventivos?estado=Vencido")} icono="reloj" tono="warn" titulo="Preventivos vencidos"
             valor={eP ? "—" : <span className={vencidos.length ? "rz-mal" : undefined}>{vencidos.length}</span>}
             detalle={eP ? "Sin datos" : vencidos.length ? `en ${plural(new Set(vencidos.map((x) => x.sucursal_id)).size, "sucursal", "sucursales")}` : "Nada vencido"} />
@@ -458,7 +541,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
               <BarrasH
                 descripcion="Correctivos por tipo de equipo en los últimos 90 días"
                 datos={equiposFallan.map((e, i) => ({
-                  etiqueta: e.equipo, valor: e.n, texto: String(e.n), color: i === 0 ? "var(--bad)" : "var(--bad-soft)",
+                  etiqueta: e.equipo, valor: e.n, texto: String(e.n), color: i === 0 ? "var(--bad)" : "var(--chart-neutral)",
                   detalle: `${plural(e.tiendas.size, "tienda", "tiendas")} · ${corto(e.costo)}`,
                 }))}
               />
@@ -470,8 +553,8 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
               <>
                 <GraficaTipo datos={meses.map((m) => { const t = tipoMes(deMes(m)); return { etiqueta: mesCorto(m), preventivo: t.prev, otros: t.tot - t.prev, actual: m === mes }; })} />
                 <div className="legend">
-                  <span><i style={{ background: "var(--orange)" }} />Preventivo</span>
-                  <span><i style={{ background: "var(--ink)" }} />Correctivo y otros</span>
+                  <span><i style={{ background: "var(--verde)" }} />Preventivo</span>
+                  <span><i style={{ background: "var(--chart-neutral)" }} />Correctivo y otros</span>
                 </div>
               </>
             )}
@@ -482,10 +565,6 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
       {/* ---------- DINERO ---------- */}
       <Seccion id="rz-din" titulo="Dinero" accion={<Link className="dash-more" href={`/admin/reporte${esActual ? "" : `?mes=${mes}`}`}>Reporte del mes</Link>}>
         <div className="rz-kpis">
-          <Kpi href={`/admin/gastos${qs()}`} icono="dinero" tono="marca" titulo={zona ? `Gasto de ${zonaCorta(zona)}` : "Gasto del mes"}
-            valor={eG ? "—" : mxn(total)}
-            detalle={eG ? "Sin datos" : <Delta actual={!zona && esActual ? proyeccion : total} anterior={totalAnt} texto={!zona && esActual ? `proyectado vs ${mesCorto(anterior)}` : `vs ${mesCorto(anterior)}`} />}
-            grafica={!eG && <Sparkline valores={serieGasto} />} />
           {zona ? (
             <Kpi href={`/admin/gastos${qs()}`} icono="meta" tono="marca" titulo="Parte del gasto total"
               valor={eG ? "—" : `${totalGlobal ? Math.round((total / totalGlobal) * 100) : 0}%`}
@@ -507,10 +586,6 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         </div>
 
         <div className="rz-grid">
-          <Tarjeta id="rz-mensual" titulo="Gasto mensual contra presupuesto" sub={`Hojas de proveedores, gastos con factura y caja chica · 6 meses${zona ? ` · ${zonaCorta(zona)} contra el presupuesto global` : ""}`} className="rz-ancha">
-            {eG ? <ErrorDatos fuente="los gastos" /> : <GraficaMensual datos={meses.map((m, i) => ({ etiqueta: mesCorto(m), valor: serieGasto[i], parcial: m === mesHoy }))} presupuesto={presupuesto} />}
-          </Tarjeta>
-
           <Tarjeta id="rz-zona" titulo={zona ? `Gasto por sucursal · ${zonaCorta(zona)}` : "Gasto por zona"} sub={`${nombreMes(mes)} contra ${mesCorto(anterior)}`}>
             {eG ? <ErrorDatos fuente="los gastos" /> : zona ? (
               porSucursal.length ? (
@@ -560,24 +635,14 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
             ) : <div className="ui-vacio"><b>Aún sin historial de reparaciones</b><p>Al ligar hojas de servicio a un equipo (QR), aquí verás cuáles conviene reemplazar.</p></div>}
           </Tarjeta>
 
-          <Tarjeta id="rz-suc" titulo="Sucursales del mes" sub={`Dónde se movió el mantenimiento en ${nombreMes(mes)}: gasto y fallas (correctivos) por tienda.`} mas={{ href: "/admin/sucursales", texto: "Mapa" }} className="rz-ancha">
-            {eG || eH ? <ErrorDatos fuente={eG ? "los gastos" : "las hojas de servicio"} /> : (
-              <SucursalesMes
-                mes={mes}
-                mesNombre={nombreMes(mes)}
-                meses={meses.map((x) => mesCorto(x))}
-                zonas={(zona ? [zona] : todasZonas).map((z) => ({
-                  zona: z,
-                  tiendas: sucursales.filter((s) => s.zona === z).map((s) => ({
-                    id: s.id, nombre: s.nombre, gasto: gastoSuc.get(s.id) ?? 0, fallas: fallasSuc.get(s.id) ?? 0,
-                    hist: meses.map((x) => gastoSucMes.get(`${s.id}|${x}`) ?? 0),
-                  })),
-                }))}
-              />
-            )}
-          </Tarjeta>
         </div>
       </Seccion>
+
+      <footer className="rz-cierre">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascota.webp" alt="" className="teko" />
+        <p><b>Eso es todo por hoy.</b> Teko sigue vigilando {nTiendas === 1 ? "la tienda" : `las ${nTiendas} tiendas`}.</p>
+      </footer>
     </main>
   );
 }

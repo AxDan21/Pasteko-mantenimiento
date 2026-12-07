@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import DialogoConfirmar, { partirMensaje } from "./DialogoConfirmar";
 
 const ICONOS: Record<string, ReactNode> = {
@@ -22,13 +23,16 @@ export function IconoAccion({ nombre }: { nombre: keyof typeof ICONOS | string }
 export default function BotonIcono({ icono, texto, tono, confirmar, cuenta, accion }: { icono: string; texto: string; tono?: "ok" | "danger"; confirmar?: string; cuenta?: number; accion?: string }) {
   const btn = useRef<HTMLButtonElement>(null);
   const [abierto, setAbierto] = useState(false);
+  const { pending } = useFormStatus();
   const [titulo, detalle] = confirmar ? partirMensaje(confirmar) : ["", ""];
   return (
     <>
       <button
         ref={btn}
         type="submit"
-        className={`ibtn${tono ? ` ${tono}` : ""}`}
+        className={`ibtn${tono ? ` ${tono}` : ""}${pending ? " cargando" : ""}`}
+        disabled={pending}
+        aria-busy={pending || undefined}
         title={texto}
         aria-label={texto}
         onClick={(e) => { if (confirmar) { e.preventDefault(); setAbierto(true); } }}

@@ -16,8 +16,8 @@ export type EventoTicket = { id?: number; creado: string; tipo: string; texto: s
 export const folioTicket = (n: number) => `MT-${String(n).padStart(4, "0")}`;
 
 export const ESTADOS: Record<EstadoTicket, { nombre: string; clase: string }> = {
-  abierto: { nombre: "Nuevo", clase: "bad" },
-  asignado: { nombre: "Asignado", clase: "warn" },
+  abierto: { nombre: "Nuevo", clase: "nuevo" },
+  asignado: { nombre: "Asignado", clase: "neutral" },
   en_proceso: { nombre: "En camino", clase: "info" },
   resuelto: { nombre: "Resuelto", clase: "ok" },
   cancelado: { nombre: "Cancelado", clase: "neutral" },

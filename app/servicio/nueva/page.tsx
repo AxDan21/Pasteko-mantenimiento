@@ -21,7 +21,7 @@ export default async function NuevaHoja({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir sub={s.perfil.nombre} />
+      <Header items={[{ href: "/servicio", label: "Mis hojas" }]} salir usuario={s.perfil.nombre} />
       <main className="wrap" style={{ maxWidth: 820 }}>
         <div className="detail-head">
           <Link href="/servicio" className="btn small">

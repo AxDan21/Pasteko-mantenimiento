@@ -40,19 +40,22 @@ function InicioSinGuias() {
   return (
     <>
       <Header items={[]} />
-      <main className="wrap" style={{ maxWidth: 620 }}>
-        <div className="qa" style={{ paddingTop: 10 }}>
-          <section className="qa-eq">
-            <p className="eyebrow">Pasteko · Mantenimiento</p>
-            <h1 style={{ fontSize: 32 }}>¿Algo dejó de funcionar?</h1>
-            <p className="sub" style={{ margin: "10px auto 0", maxWidth: 420 }}>Escanea el código QR pegado en el equipo con la cámara de tu celular y repórtalo en menos de un minuto.</p>
-          </section>
-          <ol className="qa-como" aria-label="Cómo reportar">
+      <main className="wrap prod-main">
+        <div className="prod inicio">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascota.webp" alt="Teko, la mascota de Pasteko" className="teko flota" />
+          <header className="prod-cab">
+            <p>Pasteko · Mantenimiento</p>
+            <h1>¿Algo dejó de funcionar?</h1>
+          </header>
+          <p className="prod-texto">Escanea el código QR pegado en el equipo con la cámara de tu celular y repórtalo en menos de un minuto.</p>
+          <Link href="/escanear" className="btn primary big prod-cta">Escanear el QR</Link>
+          <ol className="inicio-pasos" aria-label="Cómo reportar">
             <li><b>1</b>Escanea el QR del equipo</li>
             <li><b>2</b>Dinos qué falla</li>
             <li><b>3</b>Sigue el avance en tu celular</li>
           </ol>
-          <p className="qa-pie">¿Eres técnico o supervisor? <Link href="/login">Inicia sesión</Link></p>
+          <p className="prod-pie">¿Eres técnico o supervisor? <Link href="/login">Inicia sesión</Link></p>
         </div>
       </main>
     </>

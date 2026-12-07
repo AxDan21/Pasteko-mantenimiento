@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { requireAperturas } from "@/lib/auth";
@@ -106,7 +107,7 @@ export default async function Portafolio({ searchParams }: { searchParams: Promi
                     <input type="hidden" name="id" value={x.id} />
                     <label className="field">Pago de equipos<input name="fecha_pago" type="date" required defaultValue={pagoViejo} /></label>
                     <label className="inline-check"><input type="checkbox" name="lleva_bebidas" defaultChecked /> Lleva bebidas</label>
-                    <button className="btn small" type="submit">Convertir</button>
+                    <BotonEnviar className="btn small" type="submit">Convertir</BotonEnviar>
                   </form>
                 )}
               </div>

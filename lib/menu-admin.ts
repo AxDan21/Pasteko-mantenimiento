@@ -1,6 +1,6 @@
 import type { NombreIcono } from "@/lib/iconos";
 
-/** Módulos del panel de administración: una sola definición para la barra lateral y la búsqueda. */
+/** Módulos del panel de administración: una sola definición para la barra superior y la búsqueda. */
 export type ClaveContador = "servicio" | "preventivos" | "equipos" | "refacciones" | "gastos";
 export type ItemMenu = { href: string; label: string; icono: NombreIcono; clave?: ClaveContador; tambien?: string[] };
 
@@ -72,13 +72,4 @@ export function conFiltros(href: string, mes: string | null, zona: string | null
 export function esActivo(it: ItemMenu, path: string) {
   if (it.href === "/admin") return path === "/admin";
   return [it.href, ...(it.tambien ?? [])].some((h) => path === h || path.startsWith(`${h}/`));
-}
-
-/** Grupo y módulo de la ruta actual, para la ruta de navegación de la barra superior. */
-export function ubicacion(path: string): { grupo?: string; modulo: string } | null {
-  for (const g of GRUPOS) {
-    const it = g.items.find((x) => esActivo(x, path));
-    if (it) return { grupo: g.titulo, modulo: it.label };
-  }
-  return null;
 }

@@ -1,3 +1,5 @@
+import BotonEnviar from "@/components/BotonEnviar";
+import TekoVacio from "@/components/TekoVacio";
 import Link from "next/link";
 import BuscarEnLista from "@/components/BuscarEnLista";
 import Desplegable from "@/components/Desplegable";
@@ -131,7 +133,7 @@ export default async function Activos({ searchParams }: { searchParams: Promise<
             </label>
             <label className="field">Garantía (PDF o foto)<input name="garantia" type="file" accept="application/pdf,image/*" /><span className="ayuda">Opcional</span></label>
           </fieldset>
-          <div className="prv-form-pie"><button className="btn primary" type="submit">Dar de alta</button></div>
+          <div className="prv-form-pie"><BotonEnviar className="btn primary" type="submit">Dar de alta</BotonEnviar></div>
         </form>
       </Desplegable>
 
@@ -199,10 +201,9 @@ export default async function Activos({ searchParams }: { searchParams: Promise<
           </div>
         </>
       ) : (
-        <div className="ui-vacio">
-          <b>{hayFiltros || f.zona ? "Sin equipos con estos filtros" : "Sin equipos registrados"}</b>
-          <p>{hayFiltros || f.zona ? "Cambia la zona en la barra superior o quita filtros." : "Da de alta los equipos de cada sucursal. Con el código podrás ligar hojas, gastos y preventivos a cada equipo."}</p>
-        </div>
+        <TekoVacio titulo={hayFiltros || f.zona ? "Sin equipos con estos filtros" : "Sin equipos registrados"}>
+          {hayFiltros || f.zona ? "Cambia la zona en la barra superior o quita filtros." : "Da de alta los equipos de cada sucursal. Con el código podrás ligar hojas, gastos y preventivos a cada equipo."}
+        </TekoVacio>
       )}
     </main>
   );

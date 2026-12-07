@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import ColaValidacion, { type EquipoPorValidar } from "@/components/ColaValidacion";
 import Seccion from "@/components/Seccion";
@@ -194,7 +195,7 @@ export default async function AvanceCenso({ searchParams }: { searchParams: Prom
                               <form action={completarCensoSucursal}>
                                 <input type="hidden" name="sucursal_id" value={s.id} />
                                 <input type="hidden" name="volver" value={qs({ f: filtro })} />
-                                <button className="btn small primary" type="submit" title="Confirma que ya están registrados todos los equipos de la sucursal">Marcar completa</button>
+                                <BotonEnviar className="btn small primary" type="submit" title="Confirma que ya están registrados todos los equipos de la sucursal">Marcar completa</BotonEnviar>
                               </form>
                             )}
                             <Link className="btn small" href={`/admin/activos/etiquetas?sucursal=${s.id}`}>Imprimir QR</Link>

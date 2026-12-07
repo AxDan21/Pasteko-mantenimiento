@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import CajaCfdi from "@/components/CajaCfdi";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import Encabezado from "@/components/Encabezado";
@@ -75,7 +76,7 @@ export default async function CajaChica({ searchParams }: { searchParams: Promis
             <label className="field w2">Concepto<input id="c-con" name="concepto" required placeholder="Ej. Material eléctrico" /></label>
             <label className="field">Monto<input id="c-monto" name="monto" type="number" min="0.01" step="0.01" required /></label>
             <label className="field w2">Foto del ticket<input id="c-fac" name="factura" type="file" accept="image/*,application/pdf" /></label>
-            <button className="btn" type="submit">Registrar</button>
+            <BotonEnviar className="btn" type="submit">Registrar</BotonEnviar>
           </form>
         </details>
       </section>
@@ -109,7 +110,7 @@ export default async function CajaChica({ searchParams }: { searchParams: Promis
                         <Estado tono="bad">Falta</Estado>
                         <input type="hidden" name="id" value={m.id} />
                         <input name="factura" type="file" accept="image/*,application/pdf" required aria-label={`Factura de ${m.concepto}`} />
-                        <button className="btn small" type="submit">Subir</button>
+                        <BotonEnviar className="btn small" type="submit">Subir</BotonEnviar>
                       </form>
                     )}
                   </td>

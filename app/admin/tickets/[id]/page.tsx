@@ -3,7 +3,9 @@ import { Estado, Prioridad } from "@/components/Insignias";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import AvanceTicket from "@/components/AvanceTicket";
 import BotonEnviar from "@/components/BotonEnviar";
+import NotaTeko from "@/components/NotaTeko";
 import { createClient } from "@/lib/supabase/server";
 import { agregarNota, asignarTecnico, cambiarEstado } from "../actions";
 import { ABIERTOS, ESTADOS, PRIORIDAD, VENDER, duracion, enlaceWhatsApp, folioTicket, hace, tiempo, type EventoTicket, type Ticket } from "@/lib/tickets";
@@ -44,7 +46,7 @@ export default async function DetalleTicket({ params }: { params: Promise<{ id: 
     <main className="wrap">
       <Link href="/admin/tickets" className="btn small ghost srv-volver"><IconoUI nombre="izquierda" tam={16} grosor={2.2} />Reportes</Link>
 
-      <section className={`tkd-cab p-${t.prioridad}`}>
+      <section className="tkd-cab">
         <div className="tkd-cab-l">
           <div className="tkb-l1">
             <span className="num tkd-folio">{folio}</span>
@@ -60,6 +62,11 @@ export default async function DetalleTicket({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
+      <section className="card tkd-avance">
+        <AvanceTicket estado={t.estado} />
+        <NotaTeko estado={t.estado} conEquipo={!!t.activo_id} hoja={(hoja as { folio: number } | null)?.folio} />
+      </section>
+
       <div className="tkd-grid">
         <div className="stack">
           <section className="card">
@@ -69,7 +76,7 @@ export default async function DetalleTicket({ params }: { params: Promise<{ id: 
               <div><dt>Reportó</dt><dd>{t.reporta_nombre} · hace {hace(t.creado)}</dd></div>
               <div><dt>Zona</dt><dd>{t.sucursales?.zona ?? "—"}</dd></div>
             </dl>
-            {t.detalle && <p className="tkd-detalle">“{t.detalle}”</p>}
+            {t.detalle && <blockquote className="tkd-detalle">“{t.detalle}”<cite>{t.reporta_nombre}, tienda</cite></blockquote>}
             {fotos.length > 0 && (
               <div className="tkd-fotos">
                 {fotos.map((f, i) => f.signedUrl && (
@@ -115,7 +122,7 @@ export default async function DetalleTicket({ params }: { params: Promise<{ id: 
                   {(tecnicos ?? []).map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.rol === "admin" ? " (yo/admin)" : ""}</option>)}
                 </select>
               </label>
-              <BotonEnviar texto={tecnico ? "Reasignar" : "Asignar"} />
+              <BotonEnviar texto={tecnico ? "Reasignar" : "Asignar"} clase={tecnico ? "btn" : "btn primary"} />
             </form>
             <div className="tkd-estados">
               {abierto && t.estado !== "en_proceso" && <EstadoBtn id={t.id} estado="en_proceso" texto="Va en camino" />}
@@ -163,7 +170,7 @@ function EstadoBtn({ id, estado, texto }: { id: string; estado: string; texto: s
     <form action={cambiarEstado}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="estado" value={estado} />
-      <button className="btn small">{texto}</button>
+      <BotonEnviar className="btn small">{texto}</BotonEnviar>
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import BotonEnviar from "@/components/BotonEnviar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HojaView from "@/components/HojaView";
@@ -37,7 +38,7 @@ export default async function HojaAdmin({ params }: { params: Promise<{ id: stri
                 <option>Revisada</option>
               </select>
             </label>
-            <button className="btn primary" type="submit">Guardar revisión</button>
+            <BotonEnviar className="btn primary" type="submit">Guardar revisión</BotonEnviar>
           </form>
         </div>
       </main>
