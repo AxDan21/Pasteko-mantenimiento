@@ -97,7 +97,7 @@ export async function crearTecnico(f: FormData) {
   await requireAdmin();
   const email = txt(f, "email"), nombre = txt(f, "nombre"), password = txt(f, "password");
   const rolPedido = txt(f, "rol");
-  const rol = ["admin", "supervisor", "consulta"].includes(rolPedido) ? rolPedido : "tecnico";
+  const rol = ["admin", "supervisor", "consulta", "direccion"].includes(rolPedido) ? rolPedido : "tecnico";
   if (!email || !nombre || password.length < 8) redirect("/admin/usuarios?error=datos");
   if (rol === "supervisor" && !txt(f, "zona")) redirect("/admin/usuarios?error=zona");
 

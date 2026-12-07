@@ -14,6 +14,7 @@ export default async function MisHojas() {
   if (!s?.perfil) redirect("/login");
   if (s.perfil.rol === "supervisor") redirect("/censo");
   if (s.perfil.rol === "consulta") redirect("/aperturas");
+  if (s.perfil.rol === "direccion") redirect("/direccion");
   const supabase = await createClient();
   const { data } = await supabase
     .from("v_hojas")

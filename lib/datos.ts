@@ -35,3 +35,15 @@ export async function acumuladoPorActivo(db: Db) {
   });
   return m;
 }
+
+/** Lee todas las filas de una consulta: Supabase entrega como máximo 1,000 por petición. La consulta debe ir ordenada. */
+export async function todas<T>(pagina: (desde: number, hasta: number) => PromiseLike<{ data: unknown; error: unknown }>) {
+  const filas: T[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await pagina(i, i + 999);
+    if (error) return { filas, error: true };
+    const l = (data ?? []) as T[];
+    filas.push(...l);
+    if (l.length < 1000) return { filas, error: false };
+  }
+}

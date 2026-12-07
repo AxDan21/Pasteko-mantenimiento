@@ -23,7 +23,7 @@ export type Faq = {
   orden: number;
 };
 
-export type Perfil = { id: string; nombre: string; rol: "tecnico" | "admin" | "supervisor" | "consulta"; zona: string | null; activo: boolean;
+export type Perfil = { id: string; nombre: string; rol: "tecnico" | "admin" | "supervisor" | "consulta" | "direccion"; zona: string | null; activo: boolean;
   /** propio = de nómina (sus hojas no generan pago); proveedor = externo que cobra por servicio. */
   tipo_tecnico?: "propio" | "proveedor" };
 

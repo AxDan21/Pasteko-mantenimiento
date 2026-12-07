@@ -27,7 +27,7 @@ export default async function EquipoEscaneado({ params }: { params: Promise<{ id
   if (!eq) notFound();
 
   const s = await sesion();
-  const interno = !!s?.perfil?.activo && s.perfil.rol !== "supervisor" && s.perfil.rol !== "consulta";
+  const interno = !!s?.perfil?.activo && s.perfil.rol !== "supervisor" && s.perfil.rol !== "consulta" && s.perfil.rol !== "direccion";
   const supervisor = s?.perfil?.rol === "supervisor" && s.perfil.activo;
   const admin = s?.perfil?.rol === "admin";
   const { data: ab } = await supabase.rpc("ticket_abierto", { p_activo: eq.id });

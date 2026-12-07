@@ -6,11 +6,11 @@ import { iniciarCarga } from "@/components/BarraProgreso";
 import { MESES_LARGOS, sumarMeses } from "@/lib/panel";
 
 /** Selector de mes tipo segmented: tres meses a la vista, flecha hacia atrás y calendario. Conserva ?mes= y ?zona=. */
-export default function SelectorMes({ mes, mesHoy, zona }: { mes: string; mesHoy: string; zona: string | null }) {
+export default function SelectorMes({ mes, mesHoy, zona, base = "/admin" }: { mes: string; mesHoy: string; zona: string | null; base?: string }) {
   const router = useRouter();
   const href = (m: string) => {
     const q = new URLSearchParams({ ...(m >= mesHoy ? {} : { mes: m }), ...(zona ? { zona } : {}) }).toString();
-    return q ? `/admin?${q}` : "/admin";
+    return q ? `${base}?${q}` : base;
   };
   const fin = sumarMeses(mes, 1) > mesHoy ? mesHoy : sumarMeses(mes, 1);
   const meses = [sumarMeses(fin, -2), sumarMeses(fin, -1), fin];

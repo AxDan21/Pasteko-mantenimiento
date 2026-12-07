@@ -11,6 +11,7 @@ export default async function NuevaHoja({ searchParams }: { searchParams: Promis
   if (!s?.perfil) redirect("/login");
   if (s.perfil.rol === "supervisor") redirect("/censo");
   if (s.perfil.rol === "consulta") redirect("/aperturas");
+  if (s.perfil.rol === "direccion") redirect("/direccion");
   const supabase = await createClient();
   const [{ data: sucursales }, { data: equipos }, { data: activos }, { data: preventivos }] = await Promise.all([
     supabase.from("sucursales").select("id, nombre, zona").eq("activa", true).order("zona").order("nombre"),

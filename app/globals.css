@@ -3034,3 +3034,62 @@ button.primary.cargando::after, button.cargando.primary::after { border-color: v
   button.cargando::after { animation: girar 1.6s linear infinite !important; }
 }
 .ash-main:has(> main.sk-main) > :not(main.sk-main) { display: none; }
+
+/* =========================================================
+   Tablero de dirección
+   ========================================================= */
+.dir-cab { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 12px 4px 4px; }
+.dir-cab h1 { font-size: clamp(40px, 7vw, 64px); letter-spacing: -.035em; line-height: 1.05; }
+.dir-cab h1 span { display: block; color: var(--muted); font-size: clamp(22px, 3.4vw, 34px); }
+.rz-cifra-s b.rz-mal { color: var(--bad); }
+div.rz-cifra:hover { border-color: transparent; }
+.dir-reparto { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; }
+.dir-reparto span { display: inline-flex; align-items: baseline; gap: 8px; }
+.dir-reparto b { font-size: 28px; letter-spacing: -.02em; }
+.dir-reparto small { color: var(--muted); }
+.dir-reparto i { width: 10px; height: 10px; border-radius: 3px; align-self: center; }
+.dir-reparto i.int, .dir-cols i.int { background: var(--chart-2); }
+.dir-reparto i.ext, .dir-cols i.ext { background: var(--chart-4); }
+.dir-cols { display: flex; gap: 10px; height: 190px; }
+.dir-cols > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.dir-cols span { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.dir-cols i { display: block; width: min(40px, 100%); transform-origin: bottom; animation: crece .7s var(--ease-entra) backwards; }
+.dir-cols span + i { border-radius: 8px 8px 0 0; }
+.dir-cols small { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.dir-cols .actual small { color: var(--ink); font-weight: 600; }
+.dir-cifras summary { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 13px; font-weight: 600; color: var(--brand); cursor: pointer; }
+.dir-etapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.dir-etapas span { display: flex; flex-direction: column; padding: 12px 16px; border-radius: 14px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.dir-etapas b { font-size: 22px; color: var(--ink); letter-spacing: -.02em; }
+.dir-sub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.dir-equipos { list-style: none; margin: 0; padding: 0; }
+.dir-equipos li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }
+.dir-equipos li + li { border-top: 1px solid var(--line-soft); }
+.dir-equipos span { display: flex; flex-direction: column; min-width: 0; }
+.dir-equipos span:last-child { align-items: flex-end; flex: none; }
+.dir-equipos small { font-size: 12px; color: var(--muted); }
+.usr-av.r-direccion { background: var(--ink); color: var(--bg); }
+.dir-ver { display: none; }
+.dir-dlg { text-align: left; white-space: normal; font-weight: 400; max-height: calc(100dvh - 32px); }
+.dir-dlg p, .dir-dlg ul, .dir-dlg dl, .dir-dlg dd { margin: 0; }
+.dir-dlg-concepto { font-size: var(--fs-md); line-height: 1.5; overflow-wrap: anywhere; }
+.dir-dlg ul { list-style: none; padding: 0; font-size: var(--fs-md); }
+.dir-dlg li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.dir-dlg li span { min-width: 0; overflow-wrap: anywhere; }
+.dir-dlg dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.dir-dlg dt { font-size: 12px; color: var(--muted); }
+.dir-dlg dd { font-weight: 600; }
+@media (max-width: 760px) {
+  .dir-hist .gm-col span { visibility: hidden; }
+  .dir-hist .gm-col.actual span { visibility: visible; }
+  .dir-hist .gm-plano, .dir-hist .gm-ejes { gap: 4px; }
+  .dir-hist .gm-ejes span { font-size: 10px; }
+  .dir-cols { gap: 6px; }
+  .dcard .tbl-cards tr { background: var(--surface-2); }
+  .tbl-cards td[data-label="Concepto"] { display: none; }
+  .dcard .tbl-cards tr { position: relative; }
+  .dir-ver { display: inline-block; align-self: flex-start; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--brand); cursor: pointer; }
+  .dir-ver::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-card-s); } /* toda la tarjeta abre la ventana */
+  .tbl-cards td.dir-monto { font-size: 20px; font-weight: 700; }
+  .tbl-cards .dir-sub { white-space: normal; }
+}

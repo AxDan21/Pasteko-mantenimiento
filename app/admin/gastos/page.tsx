@@ -15,39 +15,12 @@ import { createClient } from "@/lib/supabase/server";
 import { enlaces, leerAjustes } from "@/lib/datos";
 import { mxn } from "@/lib/format";
 import { CATEGORIAS_EXTRA, diasEntre, fCorta, hoy, mesValido, nombreMes, rangoFechas } from "@/lib/panel";
+import { porFactura, type FilaPago as Fila } from "@/lib/facturas";
 import type { Gasto, GastoV } from "@/lib/types";
 import { borrarGasto, guardarAjustes, marcarPagos, pasarAPago, regresarAPorPasar } from "../acciones-modulos";
 
 const ORIGEN: Record<string, [string, string]> = { hoja: ["Hoja de servicio", "neutral"], gasto: ["Gasto", "warn"], caja: ["Caja chica", "ok"] };
 type F = { mes?: string; zona?: string; pago?: string; sel?: string; ok?: string; error?: string };
-type Fila = GastoV & { partes?: GastoV[] };
-
-/** Junta en un solo renglón los conceptos que vienen de la misma factura (se pagan juntos). */
-function porFactura(lista: GastoV[]): Fila[] {
-  const out: Fila[] = [];
-  const grupos = new Map<string, Fila>();
-  for (const x of lista) {
-    const u = x.origen === "gasto" ? x.factura_uuid : null;
-    if (!u) { out.push(x); continue; }
-    const g = grupos.get(u);
-    if (!g) {
-      const nuevo: Fila = { ...x, partes: [x] };
-      grupos.set(u, nuevo);
-      out.push(nuevo);
-    } else {
-      g.partes!.push(x);
-      g.monto = Number(g.monto) + Number(x.monto);
-    }
-  }
-  for (const g of grupos.values()) {
-    if (g.partes!.length > 1) {
-      g.concepto = `${g.factura_ref ?? "Factura"} · ${g.partes!.length} conceptos`;
-      g.categoria = Array.from(new Set(g.partes!.map((p) => p.categoria))).join(", ");
-    } else delete g.partes;
-  }
-  return out;
-}
-
 export default async function Gastos({ searchParams }: { searchParams: Promise<F> }) {
   await requireAdmin();
   const f = await searchParams;

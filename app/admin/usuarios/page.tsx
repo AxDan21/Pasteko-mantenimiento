@@ -20,6 +20,7 @@ type Rol = Perfil["rol"];
 const ROLES: { rol: Rol; nombre: string; plural: string; hace: string; icono: NombreIcono }[] = [
   { rol: "tecnico", nombre: "Técnico", plural: "Técnicos", hace: "Atienden reportes y llenan hojas de servicio", icono: "servicio" },
   { rol: "supervisor", nombre: "Supervisor", plural: "Supervisores", hace: "Hacen el censo de equipos de su zona", icono: "censo" },
+  { rol: "direccion", nombre: "Dirección", plural: "Dirección", hace: "Ven gastos, pagos pendientes y mantenimientos, sin editar", icono: "dinero" },
   { rol: "admin", nombre: "Administrador", plural: "Administradores", hace: "Acceso completo al panel", icono: "escudo" },
   { rol: "consulta", nombre: "Consulta", plural: "Consulta", hace: "Solo ven el avance de aperturas", icono: "ojo" },
 ];
